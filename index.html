@@ -834,6 +834,13 @@
   .card .card-cta .arrow{font-size:16px; line-height:1; transition:transform .15s}
   .card .card-cta:hover .arrow{transform:translateX(3px)}
 
+  /* Две кнопки записи: онлайн-календарь (Cal.com) + Telegram */
+  .card .card-ctas{margin-top:auto; display:flex; flex-direction:column; gap:8px}
+  .card .card-ctas .card-cta{margin-top:0; cursor:pointer}
+  .card .card-cta.book-online{background:var(--accent); border-color:var(--accent); font-weight:700}
+  .card .card-cta.book-online:hover{background:#ffe066; border-color:#ffe066; color:var(--ink)}
+  .card .card-ctas .or{font-size:12px; color:var(--muted); text-align:center; margin:0}
+
   /* FEATURED card — DARK theme */
   .card.featured{
     background:#0d0d0d;
@@ -1471,7 +1478,11 @@
           <li>При необходимости — направление к психиатру</li>
         </ul>
 
-        <a href="https://t.me/dr_gruzdeva" class="card-cta">Получить первичную оценку — есть ли у меня СДВГ? <span class="arrow">→</span></a>
+        <div class="card-ctas">
+          <button type="button" class="card-cta book-online" data-cal-namespace="booking" data-cal-link="dr-gruzdeva/ocenka" data-cal-config='{"layout":"month_view"}'>📅 Выбрать время онлайн <span class="arrow">→</span></button>
+          <p class="or">или записаться через Telegram</p>
+          <a href="https://t.me/dr_gruzdeva" class="card-cta">Получить первичную оценку — есть ли у меня СДВГ? <span class="arrow">→</span></a>
+        </div>
         <p style="margin-top:14px; font-size:12px; color:var(--muted); text-align:center"><a href="prep.html" style="color:var(--ink); text-decoration:none; border-bottom:1px solid var(--accent)">Подготовка к первой встрече →</a></p>
       </article>
 
@@ -1553,7 +1564,11 @@
           <li>В пакете — поддержка в чате между встречами</li>
         </ul>
 
-        <a href="https://t.me/dr_gruzdeva" class="card-cta">Обсудить запрос <span class="arrow">→</span></a>
+        <div class="card-ctas">
+          <button type="button" class="card-cta book-online" data-cal-namespace="booking" data-cal-link="dr-gruzdeva/konsultaciya" data-cal-config='{"layout":"month_view"}'>📅 Выбрать время онлайн <span class="arrow">→</span></button>
+          <p class="or">или записаться через Telegram</p>
+          <a href="https://t.me/dr_gruzdeva" class="card-cta">Обсудить запрос <span class="arrow">→</span></a>
+        </div>
       </article>
 
     </div>
@@ -1792,6 +1807,25 @@
   };
   setFabText();
   window.addEventListener('resize', setFabText);
+</script>
+
+<!-- Cal.com: онлайн-запись во всплывающем окне (кнопки с data-cal-link) -->
+<script type="text/javascript">
+  (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
+  Cal("init", "booking", { origin: "https://cal.com" });
+  Cal.ns.booking("ui", { layout: "month_view", hideEventTypeDetails: false });
+
+  /* После успешной записи — через пару секунд на страницу подготовки */
+  (function () {
+    let redirected = false;
+    const goPrep = function () {
+      if (redirected) return;
+      redirected = true;
+      setTimeout(function () { window.location.href = "prep.html"; }, 2500);
+    };
+    Cal.ns.booking("on", { action: "bookingSuccessfulV2", callback: goPrep });
+    Cal.ns.booking("on", { action: "bookingSuccessful", callback: goPrep });
+  })();
 </script>
 
 </body>
