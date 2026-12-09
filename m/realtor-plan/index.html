@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="robots" content="noindex, nofollow">
+<title>Воронка риэлтора — мой трекер</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FCF8F1; --card:#FFFFFF;
+    --ink:#2A2722; --ink-2:#5E5950; --muted:#938C7F;
+    --teal:#2E9C8E; --teal-soft:#DBF0EC; --teal-deep:#1A6D64;
+    --coral:#F0765B; --coral-soft:#FCE7DF;
+    --gold:#FFC93C; --gold-soft:#FFF1CC;
+    --sage:#5E6B4A; --sage-soft:#E4EBD6;
+    --line:#EFE8DC;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Inter',sans-serif; color:var(--ink); background:var(--paper);
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+    padding-bottom:60px;
+  }
+  .wrap{max-width:860px; margin:0 auto; padding:0 20px}
+  .serif{font-family:'Fraunces',serif}
+
+  /* Top bar */
+  .topbar{
+    background:rgba(252,248,241,.9); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line); padding:14px 0;
+  }
+  .topbar .wrap{display:flex; align-items:center; justify-content:space-between}
+  .brand{font-weight:800; font-size:15px}
+  .brand .d{display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--teal); margin-right:7px; vertical-align:middle}
+
+  /* Hero */
+  .hero{
+    display:grid; grid-template-columns:200px 1fr; gap:24px;
+    align-items:center; padding:28px 0 10px;
+  }
+  .mascot{
+    width:180px; height:180px;
+    background:var(--teal-soft); border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    transition:background .35s ease; flex-shrink:0;
+  }
+  .mascot img{ width:88%; height:88%; object-fit:contain; }
+  .hero-text .hi{
+    font-family:'Fraunces',serif; font-size:30px; font-weight:600;
+    margin-bottom:4px;
+  }
+  .hero-text .stage{
+    font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--muted); font-weight:700; margin-bottom:6px;
+  }
+  .hero-text .mascot-name{
+    font-family:'Fraunces',serif; font-size:20px; font-weight:600; margin-bottom:12px;
+  }
+  .score-pill{
+    display:inline-flex; align-items:center; gap:10px;
+    background:var(--gold-soft); padding:10px 18px; border-radius:999px;
+    font-weight:700; font-size:14px;
+  }
+  .score-pill .star{ color:var(--coral); font-size:16px; }
+  .score-pill b{ color:var(--teal-deep); }
+
+  /* Табы недель */
+  .weeks-tabs{
+    display:grid; grid-template-columns:repeat(5, 1fr); gap:6px;
+    margin:24px 0 10px;
+  }
+  .wk-tab{
+    background:var(--card); border:1.5px solid var(--line); border-radius:12px;
+    padding:10px 4px; cursor:pointer; text-align:center;
+    font-family:'Inter',sans-serif; font-weight:600; font-size:13px; color:var(--ink);
+    transition:background .14s, border-color .14s, transform .12s;
+    -webkit-tap-highlight-color:transparent; position:relative;
+  }
+  .wk-tab:hover{ border-color:var(--teal); }
+  .wk-tab.active{
+    background:var(--teal); color:#fff; border-color:var(--teal);
+  }
+  .wk-tab .wk-mini{
+    display:block; font-size:10px; opacity:.7; margin-top:2px; letter-spacing:.06em; text-transform:uppercase;
+  }
+  .wk-tab.done::after{
+    content:"🏆"; position:absolute; top:-6px; right:-6px; font-size:16px;
+  }
+
+  /* Общая шкала недели + селектор дня */
+  .week-progress{
+    background:var(--card); border:1.5px solid var(--line); border-radius:14px;
+    padding:16px 20px; margin:12px 0 10px;
+  }
+  .wp-row{ display:flex; align-items:center; gap:16px; }
+  .wp-bar{
+    flex:1; height:12px; background:var(--line); border-radius:999px; overflow:hidden;
+    position:relative;
+  }
+  .wp-bar-fill{
+    height:100%; border-radius:999px;
+    transition:width .35s cubic-bezier(.2,.7,.3,1), background .25s;
+  }
+  .wp-bar-target{
+    position:absolute; top:-3px; bottom:-3px; width:3px; background:var(--ink);
+    border-radius:2px; transition:left .35s cubic-bezier(.2,.7,.3,1);
+  }
+  .wp-bar-target::before{
+    content:""; position:absolute; top:-5px; left:-3px; width:9px; height:9px;
+    background:var(--ink); border-radius:50%;
+  }
+  .wp-pct{ font-weight:800; font-size:17px; min-width:56px; text-align:right }
+  .wp-lbl{ font-size:13px; color:var(--muted); font-weight:600 }
+
+  /* Селектор дня недели — кнопки 1..7 */
+  .day-selector{
+    display:flex; align-items:center; gap:8px; margin-top:14px;
+    padding-top:14px; border-top:1px dashed var(--line);
+  }
+  .day-selector .ds-lbl{ font-size:12px; color:var(--muted); font-weight:700; letter-spacing:.08em; text-transform:uppercase }
+  .day-selector .ds-days{ display:flex; gap:4px; }
+  .ds-day{
+    width:30px; height:30px; border-radius:50%;
+    border:1.5px solid var(--line); background:var(--paper);
+    font-family:'Inter',sans-serif; font-weight:700; font-size:12px; color:var(--ink);
+    cursor:pointer; -webkit-tap-highlight-color:transparent;
+    transition:background .12s, border-color .12s;
+  }
+  .ds-day:hover{ border-color:var(--teal); }
+  .ds-day.active{ background:var(--ink); color:#fff; border-color:var(--ink); }
+  .ds-day.past{ background:var(--teal-soft); border-color:var(--teal-soft); color:var(--teal-deep); }
+
+  /* Цвета темпа — применяются к bar-fill и m-card.* */
+  .tempo-behind    .wp-bar-fill,   .m-card.tempo-behind    .m-bar-fill   { background:#E54848 }
+  .tempo-slow      .wp-bar-fill,   .m-card.tempo-slow      .m-bar-fill   { background:#F5A623 }
+  .tempo-ok        .wp-bar-fill,   .m-card.tempo-ok        .m-bar-fill   { background:var(--teal) }
+  .tempo-over      .wp-bar-fill,   .m-card.tempo-over      .m-bar-fill   { background:var(--coral) }
+  .tempo-behind .wp-pct { color:#E54848 }
+  .tempo-slow   .wp-pct { color:#C77400 }
+  .tempo-ok     .wp-pct { color:var(--teal-deep) }
+  .tempo-over   .wp-pct { color:var(--coral) }
+
+  .tempo-label{
+    display:inline-block; font-size:11px; font-weight:700;
+    padding:2px 8px; border-radius:999px; letter-spacing:.04em;
+    margin-left:6px; vertical-align:middle;
+  }
+  .m-card.tempo-behind .tempo-label{ background:#FBE1E1; color:#B02020 }
+  .m-card.tempo-slow   .tempo-label{ background:#FFECC9; color:#9C5F00 }
+  .m-card.tempo-ok     .tempo-label{ background:var(--teal-soft); color:var(--teal-deep) }
+  .m-card.tempo-over   .tempo-label{ background:var(--coral-soft); color:#A7391C }
+
+  .m-bar{ position:relative }
+  .m-bar-target{
+    position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--ink-2);
+    border-radius:2px;
+  }
+
+  /* ===== Поле шариков ===== */
+  .bubbles-wrap{
+    background:linear-gradient(180deg, #F7EFD8, #F2E7C4);
+    border:2px solid #E6D9A6; border-radius:16px;
+    padding:14px 18px; margin:14px 0 4px;
+    position:relative; overflow:hidden;
+  }
+  .bubbles-head{
+    display:flex; justify-content:space-between; align-items:center;
+    font-size:11px; font-weight:700; color:#8C7A3A; letter-spacing:.14em; text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  .bubbles-combo{ color:var(--coral); }
+  .bubbles-field{
+    min-height:48px; display:flex; flex-wrap:wrap; gap:6px;
+    align-items:center;
+  }
+  .bubble{
+    width:30px; height:30px; border-radius:50%;
+    display:inline-block;
+    box-shadow: inset 2px 2px 4px rgba(255,255,255,.45), inset -2px -2px 5px rgba(0,0,0,.18),
+                0 2px 4px rgba(0,0,0,.12);
+    animation:bubbleIn .35s cubic-bezier(.3,1.6,.6,1) both;
+    flex-shrink:0;
+  }
+  .bubble.pop{ animation:bubblePop .4s ease-out both; }
+  @keyframes bubbleIn{
+    0%{ transform:translateY(-30px) scale(.4); opacity:0; }
+    100%{ transform:translateY(0) scale(1); opacity:1; }
+  }
+  @keyframes bubblePop{
+    0%{ transform:scale(1); opacity:1; }
+    40%{ transform:scale(1.4); opacity:.9; }
+    100%{ transform:scale(.1); opacity:0; }
+  }
+  .bubbles-empty{
+    font-size:13px; color:#B0A170; font-style:italic;
+  }
+
+  /* Воронка-метрики */
+  .funnel{ display:flex; flex-direction:column; gap:10px; }
+  .m-card{
+    background:var(--card); border:1.5px solid var(--line); border-radius:14px;
+    padding:14px 18px;
+    display:grid; grid-template-columns:1fr auto; column-gap:16px; align-items:center;
+    position:relative; overflow:hidden;
+    transition:border-color .18s, background .18s;
+  }
+  .m-card.done{ background:var(--teal-soft); border-color:var(--teal); }
+  .m-card.done::before{
+    content:"🏆"; position:absolute; top:10px; right:14px; font-size:18px;
+  }
+  .m-head{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:8px }
+  .m-name{ font-weight:700; font-size:15px; color:var(--ink); }
+  .m-count{ font-family:'Fraunces',serif; font-weight:600; font-size:17px; color:var(--ink); white-space:nowrap }
+  .m-count .goal{ color:var(--muted); font-weight:500; font-size:14px; }
+  .m-bar{
+    height:8px; background:var(--line); border-radius:999px; overflow:hidden;
+  }
+  .m-bar-fill{
+    height:100%; background:var(--teal); border-radius:999px;
+    transition:width .32s cubic-bezier(.2,.7,.3,1);
+  }
+  .m-card.done .m-bar-fill{ background:var(--coral); }
+  .m-btns{
+    display:flex; gap:6px;
+  }
+  .m-btn{
+    width:38px; height:38px; border-radius:10px; border:none;
+    font-family:'Inter',sans-serif; font-weight:800; font-size:18px;
+    cursor:pointer; -webkit-tap-highlight-color:transparent;
+    transition:background .12s, transform .1s;
+  }
+  .m-btn.plus{ background:var(--teal); color:#fff; }
+  .m-btn.plus:hover{ background:var(--teal-deep); }
+  .m-btn.plus:active{ transform:scale(.94) }
+  .m-btn.minus{ background:var(--paper); color:var(--ink-2); border:1.5px solid var(--line); }
+  .m-btn.minus:hover{ background:var(--line); }
+
+  /* шаг воронки — тонкая стрелка между карточками */
+  .m-card::after{
+    content:""; position:absolute; left:50%; bottom:-7px; width:2px; height:0;
+  }
+
+  /* Финал всей недели */
+  .wk-final{
+    background:linear-gradient(135deg, var(--gold-soft), var(--teal-soft));
+    border-radius:16px; padding:20px 24px; margin-top:14px;
+    text-align:center;
+    display:none;
+  }
+  .wk-final.show{ display:block }
+  .wk-final h3{ font-family:'Fraunces',serif; font-size:22px; margin-bottom:4px; }
+  .wk-final p{ font-size:14px; color:var(--ink-2) }
+
+  /* Toast */
+  .toast{
+    position:fixed; left:50%; bottom:28px; transform:translateX(-50%) translateY(140%);
+    background:var(--ink); color:#fff; padding:14px 20px; border-radius:14px;
+    font-size:14px; font-weight:600; max-width:88vw; text-align:center;
+    box-shadow:0 10px 28px rgba(0,0,0,.22);
+    transition:transform .32s cubic-bezier(.2,.7,.3,1);
+    z-index:50;
+  }
+  .toast.show{ transform:translateX(-50%) translateY(0); }
+
+  .reset-row{ text-align:center; margin:28px 0 0; font-size:12px; color:var(--muted); }
+  .reset-row a{ color:var(--coral); text-decoration:underline; cursor:pointer }
+
+  @media (max-width:600px){
+    .hero{ grid-template-columns:1fr; text-align:center; }
+    .mascot{ margin:0 auto; width:160px; height:160px }
+    .wk-tab{ font-size:12px; padding:10px 6px }
+    .m-card{ padding:12px 14px; grid-template-columns:1fr; }
+    .m-head{ margin-bottom:8px }
+    .m-btns{ margin-top:10px; justify-content:center }
+    .m-btn{ width:44px; height:44px; font-size:20px }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="d"></span><span id="brandText">Юнона · трекер</span></span>
+    <span style="font-size:12px; color:var(--muted)">воронка недели</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- Hero с утёнком и общим счётом -->
+  <section class="hero">
+    <div class="mascot" id="mascotBox">
+      <img id="mascotImg" src="../grp/birds/01_yaitso.png" alt="утёнок">
+    </div>
+    <div class="hero-text">
+      <div class="hi" id="heroHi">Привет, Юнона 🪶</div>
+      <div class="stage" id="mascotStage">стадия 0</div>
+      <div class="mascot-name" id="mascotName">Яйцо</div>
+      <div class="score-pill">
+        <span class="star">★</span>
+        <span><b id="totalScore">0</b> баллов · <b id="totalPct">0%</b> плана</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Табы недель -->
+  <div class="weeks-tabs" id="weeksTabs">
+    <button type="button" class="wk-tab" data-wk="1">1 нед<span class="wk-mini">30.11</span><span class="wk-mini" id="pct1">0%</span></button>
+    <button type="button" class="wk-tab" data-wk="2">2 нед<span class="wk-mini">7.12</span><span class="wk-mini" id="pct2">0%</span></button>
+    <button type="button" class="wk-tab" data-wk="3">3 нед<span class="wk-mini">14.12</span><span class="wk-mini" id="pct3">0%</span></button>
+    <button type="button" class="wk-tab" data-wk="4">4 нед<span class="wk-mini">21.12</span><span class="wk-mini" id="pct4">0%</span></button>
+    <button type="button" class="wk-tab" data-wk="5">5 нед<span class="wk-mini">28.12</span><span class="wk-mini" id="pct5">0%</span></button>
+  </div>
+
+  <!-- Прогресс активной недели -->
+  <div class="week-progress" id="weekProgress">
+    <div class="wp-row">
+      <div class="wp-lbl">План недели</div>
+      <div class="wp-bar">
+        <div class="wp-bar-fill" id="weekBarFill" style="width:0%"></div>
+        <div class="wp-bar-target" id="weekBarTarget" style="left:0%"></div>
+      </div>
+      <div class="wp-pct" id="weekPct">0%</div>
+    </div>
+    <div class="day-selector">
+      <span class="ds-lbl">День</span>
+      <div class="ds-days" id="dsDays"></div>
+      <span class="ds-lbl" id="dsHint" style="margin-left:auto">темп 0%</span>
+    </div>
+  </div>
+
+  <!-- Поле шариков -->
+  <div class="bubbles-wrap">
+    <div class="bubbles-head">
+      <span>🫧 поле комбо · 5 одного цвета — лопаются</span>
+      <span class="bubbles-combo" id="comboCount">комбо: 0</span>
+    </div>
+    <div class="bubbles-field" id="bubblesField">
+      <span class="bubbles-empty">Жми «+» на любой метрике — шарик падает сюда.</span>
+    </div>
+  </div>
+
+  <!-- Метрики воронки — рендерятся JS -->
+  <section class="funnel" id="funnel"></section>
+
+  <div class="wk-final" id="wkFinal">
+    <h3 class="serif">Неделя закрыта 🎉</h3>
+    <p>Все цели выполнены или перевыполнены. Можно выдохнуть.</p>
+  </div>
+
+  <div class="reset-row">
+    <a id="resetAll">сбросить весь прогресс</a>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'realtor_v2_5w';
+
+// План по неделям — соответствие метрик и целей
+const WEEKS = {
+  1: [
+    { id:'calls', name:'Звонки', goal:35 },
+    { id:'picks', name:'Дозвонился', goal:6 },
+    { id:'yes', name:'Да, в поиске', goal:4 },
+    { id:'meet_set', name:'Встреча назначена', goal:4 },
+    { id:'meet_done', name:'Встреча состоялась', goal:2 },
+    { id:'show_set', name:'Показ назначен', goal:1 },
+    { id:'show_done', name:'Показы', goal:1 },
+    { id:'reserve', name:'Брони', goal:0 },
+    { id:'deal', name:'Сделки', goal:0 },
+  ],
+  2: [
+    { id:'calls', name:'Звонки', goal:95 },
+    { id:'picks', name:'Дозвонился', goal:11 },
+    { id:'yes', name:'Да, в поиске', goal:4 },
+    { id:'meet_set', name:'Встреча назначена', goal:4 },
+    { id:'meet_done', name:'Встреча состоялась', goal:3 },
+    { id:'show_set', name:'Показ назначен', goal:3 },
+    { id:'show_done', name:'Показы', goal:2 },
+    { id:'reserve', name:'Брони', goal:1 },
+    { id:'deal', name:'Сделки', goal:1 },
+  ],
+  3: [
+    { id:'calls', name:'Звонки', goal:85 },
+    { id:'picks', name:'Дозвонился', goal:9 },
+    { id:'yes', name:'Да, в поиске', goal:3 },
+    { id:'meet_set', name:'Встреча назначена', goal:2 },
+    { id:'meet_done', name:'Встреча состоялась', goal:2 },
+    { id:'show_set', name:'Показ назначен', goal:2 },
+    { id:'show_done', name:'Показы', goal:2 },
+    { id:'reserve', name:'Брони', goal:1 },
+    { id:'deal', name:'Сделки', goal:1 },
+  ],
+  4: [
+    { id:'calls', name:'Звонки', goal:65 },
+    { id:'picks', name:'Дозвонился', goal:7 },
+    { id:'yes', name:'Да, в поиске', goal:3 },
+    { id:'meet_set', name:'Встреча назначена', goal:2 },
+    { id:'meet_done', name:'Встреча состоялась', goal:2 },
+    { id:'show_set', name:'Показ назначен', goal:2 },
+    { id:'show_done', name:'Показы', goal:1 },
+    { id:'reserve', name:'Брони', goal:1 },
+    { id:'deal', name:'Сделки', goal:1 },
+  ],
+  5: [
+    { id:'calls', name:'Звонки', goal:20 },
+    { id:'picks', name:'Дозвонился', goal:2 },
+    { id:'yes', name:'Да, в поиске', goal:1 },
+    { id:'meet_set', name:'Встреча назначена', goal:1 },
+    { id:'meet_done', name:'Встреча состоялась', goal:1 },
+    { id:'show_set', name:'Показ назначен', goal:0 },
+    { id:'show_done', name:'Показы', goal:0 },
+    { id:'reserve', name:'Брони', goal:0 },
+    { id:'deal', name:'Сделки', goal:0 },
+  ],
+};
+const WK = [1,2,3,4,5];
+const WEEK_START = { 1:new Date(2026,10,30), 2:new Date(2026,11,7), 3:new Date(2026,11,14), 4:new Date(2026,11,21), 5:new Date(2026,11,28) };
+function autoWeek(){ const now=new Date(); let w=1; WK.forEach(k=>{ if(now>=WEEK_START[k]) w=k; }); return w; }
+function autoDay(wk){ const d=Math.floor((new Date()-WEEK_START[wk])/86400000)+1; return Math.min(7,Math.max(1,d)); }
+
+// Цвета метрик для шариков (воронка — от холодного к горячему)
+const COLORS = {
+  calls:     '#6FB3D2',  // голубой
+  picks:     '#2E9C8E',  // teal
+  yes:       '#9FC46E',  // салат
+  meet_set:  '#F0C85A',  // жёлтый
+  meet_done: '#F0A04A',  // оранж
+  show_set:  '#E57A77',  // коралл
+  show_done: '#C16B9A',  // розовый
+  reserve:   '#7A5BC0',  // фиолетовый
+  deal:      '#E54848',  // красный
+};
+
+// Стадии утёнка
+const BIRDS = [
+  { file:'01_yaitso.png',                name:'Яйцо' },
+  { file:'02_treshchinka.png',           name:'Трещинка' },
+  { file:'03_vylupilas.png',             name:'Вылупилась' },
+  { file:'04_ya_v_puti.png',             name:'Я в пути' },
+  { file:'05_osmatrivaetsya.png',        name:'Осматривается' },
+  { file:'06_sobiraet_instrumenty.png',  name:'Собирает инструменты' },
+  { file:'07_probuet_krylya.png',        name:'Пробует крылья' },
+  { file:'08_letit.png',                 name:'Летит' },
+  { file:'09_koroleva_stai.png',         name:'Королева' },
+];
+
+// Похвалы по метрикам (при +1)
+const CHEERS = {
+  calls:    ['Звонок — есть.', 'Ещё один набор — ещё один шанс.', 'Без звонков нет встреч. Молодец.'],
+  picks:    ['Дозвонилась — сложное сделано.', 'Голос в трубке — уже победа.'],
+  yes:      ['«Да» — зацепка. Веди дальше.', 'Клиент в поиске — твоя территория.'],
+  meet_set: ['Встреча в календаре. Движемся.', 'Назначение — это уже контракт времени.'],
+  meet_done:['Встреча состоялась — ты была там.', 'Разговор в живую — другой уровень.'],
+  show_set: ['Показ назначен. Хорошая работа.'],
+  show_done:['Показ прошёл. Клиент видел квартиру.'],
+  reserve:  ['БРОНЬ! 🔥 Это почти сделка.', 'Клиент готов — ты довела.'],
+  deal:     ['СДЕЛКА! 🏆 Это именно то, ради чего всё.', 'Закрыла сделку. Это уровень.'],
+};
+const GOAL_CHEERS = {
+  calls:    '🏆 План по звонкам закрыт!',
+  picks:    '🏆 План по дозвонам закрыт!',
+  yes:      '🏆 План по «да» закрыт — клиентов в работе хватает.',
+  meet_set: '🏆 План по встречам назначен.',
+  meet_done:'🏆 Все встречи состоялись.',
+  show_set: '🏆 Все показы назначены.',
+  show_done:'🏆 Все показы прошли!',
+  reserve:  '🏆 План по броням закрыт.',
+  deal:     '🏆 СДЕЛКА ЗАКРЫТА! Это вершина воронки 🎉',
+};
+
+// --- State ---
+function loadState(){
+  try{ const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : {}; }
+  catch(e){ return {}; }
+}
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+let state = loadState();
+if (!state.weeks)    state.weeks = { 1:{}, 2:{}, 3:{}, 4:{}, 5:{} };
+// стартуем с текущей по календарю недели
+if (!state.current)  state.current = autoWeek();
+if (!state.days)     state.days = { 1:autoDay(1), 2:autoDay(2), 3:autoDay(3), 4:autoDay(4), 5:autoDay(5) }; // день недели 1..7
+if (!state.bubbles)  state.bubbles = [];                  // поле шариков [{color, id}]
+if (typeof state.combos !== 'number') state.combos = 0;   // счётчик лопаний
+
+// --- Helpers ---
+function getFact(wk, id){ return state.weeks[wk]?.[id] || 0; }
+function setFact(wk, id, val){
+  if (!state.weeks[wk]) state.weeks[wk] = {};
+  state.weeks[wk][id] = Math.max(0, val);
+}
+
+function weekPct(wk){
+  // Процент недели = сумма_факт / сумма_цель (капим факт по цели — перевыполнение не «тянет» до 150%)
+  const metrics = WEEKS[wk];
+  let fact = 0, goal = 0;
+  metrics.forEach(m => {
+    if (m.goal > 0){
+      fact += Math.min(getFact(wk, m.id), m.goal);
+      goal += m.goal;
+    }
+  });
+  return goal === 0 ? 0 : Math.round((fact / goal) * 100);
+}
+function totalPct(){
+  // Средний % по всем неделям
+  const sum = WK.reduce((a, w) => a + weekPct(w), 0);
+  return Math.round(sum / WK.length);
+}
+function totalScore(){
+  // 1 действие = 1 балл. Для «тяжёлых» метрик — больше. Множители:
+  const MULT = { calls:1, picks:2, yes:3, meet_set:5, meet_done:7, show_set:5, show_done:8, reserve:15, deal:40 };
+  let total = 0;
+  WK.forEach(w => {
+    WEEKS[w].forEach(m => {
+      total += (state.weeks[w]?.[m.id] || 0) * (MULT[m.id] || 1);
+    });
+  });
+  return total;
+}
+function weekClosed(wk){
+  return WEEKS[wk].every(m => m.goal === 0 || getFact(wk, m.id) >= m.goal);
+}
+
+// ====== Темп (просадка / в графике / перевыполнение) ======
+function dayOf(wk){ return state.days[wk] || 1; }
+function tempoExpect(goal, day){
+  // ожидаемый факт на конец дня N — пропорционально 1/7 … 7/7
+  return goal * (day / 7);
+}
+function tempoClass(fact, goal, day){
+  if (goal === 0) return fact > 0 ? 'tempo-over' : 'tempo-ok';
+  if (fact >= goal) return 'tempo-over';
+  const exp = tempoExpect(goal, day);
+  if (fact >= exp) return 'tempo-ok';
+  if (fact >= exp * 0.7) return 'tempo-slow';
+  return 'tempo-behind';
+}
+function tempoLabel(cls){
+  return ({
+    'tempo-over':   'перевыполнение',
+    'tempo-ok':     'в темпе',
+    'tempo-slow':   'отстаёшь',
+    'tempo-behind': 'сильно просаживается',
+  })[cls] || '';
+}
+function weekTempoClass(wk){
+  // по средней просадке активных метрик
+  const day = dayOf(wk);
+  let worst = 'tempo-over';
+  const order = ['tempo-over','tempo-ok','tempo-slow','tempo-behind'];
+  WEEKS[wk].forEach(m => {
+    if (m.goal === 0) return;
+    const cls = tempoClass(getFact(wk, m.id), m.goal, day);
+    if (order.indexOf(cls) > order.indexOf(worst)) worst = cls;
+  });
+  return worst;
+}
+
+// ====== Шарики — комбо 5 подряд ======
+function addBubble(color){
+  state.bubbles.push({ color, id: Date.now() + Math.random() });
+  // не разгоняем бесконечно — держим максимум 40
+  if (state.bubbles.length > 40) state.bubbles.shift();
+}
+function popCombos(){
+  // Проверяем: с конца собираются 5+ подряд одного цвета — лопаются
+  const b = state.bubbles;
+  if (b.length < 5) return false;
+  let count = 1, color = b[b.length - 1].color;
+  for (let i = b.length - 2; i >= 0; i--){
+    if (b[i].color === color) count++;
+    else break;
+  }
+  if (count >= 5){
+    // пометим на лопание (но удалим после анимации)
+    const toPop = b.splice(b.length - count, count);
+    state.combos++;
+    return toPop;
+  }
+  return false;
+}
+function renderBubbles(toPop){
+  const field = document.getElementById('bubblesField');
+  if (state.bubbles.length === 0 && (!toPop || !toPop.length)){
+    field.innerHTML = '<span class="bubbles-empty">Жми «+» на любой метрике — шарик падает сюда.</span>';
+    document.getElementById('comboCount').textContent = 'комбо: ' + state.combos;
+    return;
+  }
+  field.innerHTML = '';
+  state.bubbles.forEach(b => {
+    const el = document.createElement('span');
+    el.className = 'bubble';
+    el.style.background = b.color;
+    el.dataset.id = b.id;
+    field.appendChild(el);
+  });
+  if (toPop && toPop.length){
+    toPop.forEach(b => {
+      const el = document.createElement('span');
+      el.className = 'bubble pop';
+      el.style.background = b.color;
+      field.appendChild(el);
+    });
+    setTimeout(() => renderBubbles(), 420);
+  }
+  document.getElementById('comboCount').textContent = 'комбо: ' + state.combos;
+}
+
+// --- Mascot ---
+function updateMascot(){
+  const pct = totalPct();
+  const stage = Math.min(Math.floor((pct / 100) * (BIRDS.length - 1)), BIRDS.length - 1);
+  const safeStage = Math.max(0, stage);
+  const b = BIRDS[safeStage];
+  document.getElementById('mascotImg').src = '../grp/birds/' + b.file;
+  document.getElementById('mascotStage').textContent = 'стадия ' + safeStage;
+  document.getElementById('mascotName').textContent = b.name;
+  document.getElementById('totalPct').textContent = pct + '%';
+  document.getElementById('totalScore').textContent = totalScore();
+}
+
+// --- Toast ---
+let toastTimer = null;
+function showToast(text, long){
+  const t = document.getElementById('toast');
+  t.textContent = text;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), long ? 3600 : 2200);
+}
+function randomCheer(id){
+  const arr = CHEERS[id] || ['Шаг зафиксирован.'];
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+// --- Render ---
+function renderWeeks(){
+  document.querySelectorAll('.wk-tab').forEach(t => {
+    const wk = +t.dataset.wk;
+    t.classList.toggle('active', wk === state.current);
+    t.classList.toggle('done', weekClosed(wk));
+    document.getElementById('pct' + wk).textContent = weekPct(wk) + '%';
+  });
+}
+
+function renderDaySelector(){
+  const wk = state.current;
+  const cur = dayOf(wk);
+  const host = document.getElementById('dsDays');
+  host.innerHTML = '';
+  for (let d = 1; d <= 7; d++){
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ds-day' + (d === cur ? ' active' : '') + (d < cur ? ' past' : '');
+    b.textContent = d;
+    b.dataset.day = d;
+    b.addEventListener('click', () => {
+      state.days[wk] = d;
+      saveState();
+      renderDaySelector();
+      renderFunnel();
+    });
+    host.appendChild(b);
+  }
+  const exp = Math.round((cur / 7) * 100);
+  document.getElementById('dsHint').textContent = 'темп по графику: ' + exp + '%';
+}
+
+function renderFunnel(){
+  const wk = state.current;
+  const day = dayOf(wk);
+  const host = document.getElementById('funnel');
+  host.innerHTML = '';
+  WEEKS[wk].forEach(m => {
+    const fact = getFact(wk, m.id);
+    const goalDone = m.goal > 0 && fact >= m.goal;
+    const barPct = m.goal === 0 ? (fact > 0 ? 100 : 0) : Math.min(100, Math.round((fact / m.goal) * 100));
+    const tempoExp = m.goal === 0 ? 0 : Math.min(100, Math.round((tempoExpect(m.goal, day) / m.goal) * 100));
+    const tCls = tempoClass(fact, m.goal, day);
+    const tLbl = tempoLabel(tCls);
+
+    const el = document.createElement('div');
+    el.className = 'm-card ' + tCls + (goalDone ? ' done' : '');
+    el.innerHTML = `
+      <div>
+        <div class="m-head">
+          <span>
+            <span class="m-name">${m.name}</span>
+            ${m.goal > 0 ? `<span class="tempo-label">${tLbl}</span>` : ''}
+          </span>
+          <span class="m-count">${fact}<span class="goal"> / ${m.goal}</span></span>
+        </div>
+        <div class="m-bar">
+          <div class="m-bar-fill" style="width:${barPct}%"></div>
+          ${m.goal > 0 && day < 7 ? `<div class="m-bar-target" style="left:${tempoExp}%"></div>` : ''}
+        </div>
+      </div>
+      <div class="m-btns">
+        <button type="button" class="m-btn minus" data-id="${m.id}" data-op="-1" aria-label="Убавить">−</button>
+        <button type="button" class="m-btn plus"  data-id="${m.id}" data-op="+1" aria-label="Добавить">+</button>
+      </div>
+    `;
+    host.appendChild(el);
+  });
+
+  // Прогресс недели — с tempo-цветом и target-маркером
+  const pct = weekPct(wk);
+  const wCls = weekTempoClass(wk);
+  const wp = document.getElementById('weekProgress');
+  wp.classList.remove('tempo-over','tempo-ok','tempo-slow','tempo-behind');
+  wp.classList.add(wCls);
+  document.getElementById('weekBarFill').style.width = pct + '%';
+  document.getElementById('weekPct').textContent = pct + '%';
+  document.getElementById('weekBarTarget').style.left = Math.min(100, Math.round((day/7)*100)) + '%';
+  document.getElementById('wkFinal').classList.toggle('show', weekClosed(wk));
+
+  // Биндим кнопки (touch + click для iOS)
+  host.querySelectorAll('.m-btn').forEach(btn => {
+    btn.addEventListener('click', () => onBtn(btn));
+  });
+}
+
+function onBtn(btn){
+  const id = btn.dataset.id;
+  const op = btn.dataset.op === '+1' ? 1 : -1;
+  const wk = state.current;
+  const metric = WEEKS[wk].find(x => x.id === id);
+  const before = getFact(wk, id);
+  const after = Math.max(0, before + op);
+  if (after === before) return;
+
+  setFact(wk, id, after);
+  saveState();
+
+  // Если это +1 — похвала + шарик
+  if (op === 1){
+    // Добавляем шарик цвета метрики
+    addBubble(COLORS[id] || '#888');
+    saveState();
+
+    let popped = false;
+    const toPop = popCombos();
+    if (toPop){
+      popped = true;
+      saveState();
+      showToast('🎉 КОМБО! 5 ' + metric.name.toLowerCase() + ' подряд — лопают!', true);
+    } else if (metric.goal > 0 && before < metric.goal && after >= metric.goal){
+      showToast(GOAL_CHEERS[id] || '🏆 Цель закрыта!', true);
+    } else {
+      showToast('🪶 ' + randomCheer(id));
+    }
+    renderBubbles(popped ? toPop : null);
+  } else {
+    renderBubbles();
+  }
+
+  renderFunnel();
+  renderWeeks();
+  updateMascot();
+}
+
+document.querySelectorAll('.wk-tab').forEach(t => {
+  t.addEventListener('click', () => {
+    state.current = +t.dataset.wk;
+    saveState();
+    renderWeeks();
+    renderDaySelector();
+    renderFunnel();
+    window.scrollTo({ top: document.querySelector('.weeks-tabs').offsetTop - 20, behavior:'smooth' });
+  });
+});
+
+document.getElementById('resetAll').addEventListener('click', (e) => {
+  e.preventDefault();
+  if (!confirm('Сбросить ВЕСЬ прогресс всех недель?')) return;
+  state = { weeks:{1:{},2:{},3:{},4:{},5:{}}, current:autoWeek(), days:{1:autoDay(1),2:autoDay(2),3:autoDay(3),4:autoDay(4),5:autoDay(5)}, bubbles:[], combos:0 };
+  saveState();
+  renderWeeks();
+  renderDaySelector();
+  renderFunnel();
+  renderBubbles();
+  updateMascot();
+});
+
+// ?n=Имя — персонализация шапки
+(function initFromUrl(){
+  const p = new URLSearchParams(location.search);
+  const n = p.get('n');
+  if (n){
+    document.getElementById('brandText').textContent = n + ' · трекер';
+    document.getElementById('heroHi').textContent = 'Привет, ' + n + ' 🪶';
+  }
+})();
+
+renderWeeks();
+renderDaySelector();
+renderFunnel();
+renderBubbles();
+updateMascot();
+
+// На iOS Safari форсим активный touch (устраняет 300ms задержку клика)
+document.addEventListener('touchstart', function(){}, { passive: true });
+</script>
+
+</body>
+</html>
