@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="robots" content="noindex, nofollow">
+<title>Наталья · колесо баланса · январь–март 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#F7F5F1; --card:#fff; --ink:#23292E; --muted:#7B8288; --line:#E7E2DA; --accent:#4A6CF7; }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:640px;margin:0 auto;padding:22px 16px 90px}
+  .hello{font-size:13px;font-weight:700;color:var(--accent)}
+  h1{font-family:Fraunces,Georgia,serif;font-size:28px;line-height:1.12;margin:4px 0 6px}
+  .lead{color:var(--muted);font-size:14.5px;line-height:1.5;margin:0 0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px}
+  .wheelcard{text-align:center;padding:14px 10px 16px}
+  .wheelcard svg{width:100%;max-width:380px;height:auto;display:block;margin:0 auto}
+  .total{font-family:Fraunces,Georgia,serif;font-size:40px;font-weight:700;line-height:1;margin-top:2px}
+  .total small{display:block;font-family:Inter,sans-serif;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:6px}
+  .legend{display:flex;justify-content:center;gap:16px;font-size:12px;color:var(--muted);margin-top:10px}
+  .legend i{display:inline-block;width:18px;height:0;border-top:3px solid var(--ink);vertical-align:middle;margin-right:5px}
+  .legend i.dash{border-top:2px dashed #9AA0A6}
+  .light{background:#FFF6E2;border-color:#F3E1B2;font-size:13.5px;line-height:1.5}
+  .light b{display:block;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#9A7417;margin-bottom:4px}
+
+  .sphere{border-radius:22px;background:var(--card);border:1px solid var(--line);margin-bottom:12px;overflow:hidden}
+  .shead{display:flex;align-items:center;gap:12px;padding:15px 16px;cursor:pointer;width:100%;background:none;border:0;text-align:left;font:inherit;color:inherit}
+  .sicon{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:21px;flex:0 0 42px}
+  .stitle{flex:1;min-width:0}
+  .stitle b{display:block;font-size:16px}
+  .stitle .bar{margin-top:7px}
+  .spct{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:21px;min-width:52px;text-align:right}
+  .chev{color:var(--muted);font-size:13px;transition:.2s;margin-left:2px}
+  .sphere.open .chev{transform:rotate(180deg)}
+  .sbody{display:none;padding:0 16px 16px}
+  .sphere.open .sbody{display:block}
+  .bar{height:7px;background:#EEEBE5;border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;transition:width .3s}
+
+  .rate{background:#FAF9F6;border-radius:14px;padding:11px 12px;margin-bottom:12px}
+  .rate .top{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:8px}
+  .rate .top span{color:var(--muted);font-weight:500}
+  .dots{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+  .dots button{height:30px;border-radius:9px;border:1.5px solid var(--line);background:#fff;font:600 12px Inter,sans-serif;color:var(--ink);cursor:pointer;padding:0}
+
+  .task{border-top:1px solid var(--line);padding:14px 0 4px}
+  .task:first-of-type{border-top:0;padding-top:4px}
+  .thead{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:3px}
+  .thead b{font-size:15px}
+  .thead span{font-size:12.5px;color:var(--muted);white-space:nowrap;font-weight:600}
+  .tnote{font-size:12.5px;color:var(--muted);line-height:1.4;margin:2px 0 8px}
+  .step{display:flex;align-items:flex-start;gap:11px;padding:8px 2px;cursor:pointer;user-select:none;width:100%;background:none;border:0;text-align:left;font:inherit;color:inherit}
+  .box{width:24px;height:24px;border-radius:8px;border:2px solid #CFC9BF;flex:0 0 24px;display:grid;place-items:center;transition:.15s;margin-top:-1px}
+  .box svg{opacity:0}
+  .step.done .box svg{opacity:1}
+  .step span{font-size:14.5px;line-height:1.4}
+  .step.done span{color:var(--muted);text-decoration:line-through;text-decoration-color:#C9C3B9}
+  .weeks{margin:6px 0 6px}
+  .weeks .wl{font-size:13px;font-weight:600;margin-bottom:7px}
+  .wgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .wk{border:1.5px solid var(--line);border-radius:11px;background:#fff;padding:6px 0;font:600 11.5px Inter,sans-serif;color:var(--ink);cursor:pointer;text-align:center;line-height:1.25}
+  .wk small{display:block;font-size:10px;color:var(--muted);font-weight:500}
+  .wk.on small{color:rgba(255,255,255,.85)}
+
+  .btn{display:block;width:100%;border:0;border-radius:16px;padding:15px;font:700 15px Inter,sans-serif;cursor:pointer;background:var(--ink);color:#fff;margin-top:6px}
+  .btn.ghost{background:transparent;color:var(--muted);font-weight:600;font-size:13px;padding:10px}
+  .copybox{display:none;margin-top:10px}.copybox.show{display:block}
+  textarea{width:100%;min-height:200px;border:1.5px solid var(--line);border-radius:14px;padding:12px;font:13px Inter,sans-serif;color:var(--ink)}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(160%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:99px;font-size:14px;font-weight:600;transition:.25s;z-index:9;max-width:92vw;text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .confirm{display:none;text-align:center}
+  .confirm p{margin:0 0 12px;font-size:14px}
+  .confirm .row{display:flex;gap:8px;justify-content:center}
+  .confirm button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 16px;font:600 14px Inter,sans-serif;cursor:pointer}
+  .confirm button.danger{background:#E2665F;border-color:#E2665F;color:#fff}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}
+  .tab{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 4px;font:700 14px Inter,sans-serif;color:var(--ink);cursor:pointer;text-align:center}
+  .tab small{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-top:2px}
+  .tab.on{background:var(--ink);border-color:var(--ink);color:#fff}.tab.on small{color:rgba(255,255,255,.75)}
+  .monthcard h2{font-family:Fraunces,Georgia,serif;font-size:22px;margin:0 0 4px}
+  .monthcard .sub{font-size:13px;color:var(--muted);margin:0 0 10px}
+  .mgroup{border-top:1px solid var(--line);padding:12px 0 2px}
+  .mgroup:first-of-type{border-top:0}
+  .mgroup .gh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
+  .tname{font-size:14.5px;font-weight:700;margin:8px 0 0}
+  .wk4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:6px 0 4px}
+  .wk4 button{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:9px 0;font:600 12.5px Inter,sans-serif;color:var(--ink);cursor:pointer}
+  .plan{padding:0}
+  .plan > button{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;padding:16px 18px;font:700 15px Inter,sans-serif;color:var(--ink);cursor:pointer}
+  .plan .pb{display:none;padding:0 18px 14px}
+  .plan.open .pb{display:block}
+  .plan.open .chev{transform:rotate(180deg)}
+  .prow{padding:10px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.45}
+  .prow b{display:block;margin-bottom:2px}
+  .prow .m{color:var(--muted)}
+  .rates{display:grid;gap:10px}
+  .rates .rate{margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hello" id="hello">Привет, Наталья ✨</div>
+  <h1>Колесо баланса: январь–март 2027</h1>
+  <p class="lead">Общий план на три месяца, а отмечаем только текущий месяц — так проще. Если что-то успеешь ещё в декабре, отмечай в январе.</p>
+
+  <div class="card wheelcard">
+    <div id="wheel"></div>
+    <div class="total" id="total">0%<small>прогресс за три месяца</small></div>
+    <div class="legend"><span><i></i>сделано</span><span><i class="dash"></i>моя оценка сферы</span></div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="card monthcard" id="month"></div>
+
+  <div class="card light">
+    <b>Лёгкие недели</b>
+    До 10 января и пасхальные каникулы в конце марта. В эти недели ничего не догоняем и не добавляем — главное спокойно их прожить.
+  </div>
+
+  <div class="card plan" id="plan"></div>
+  <div class="card plan" id="ratecard"></div>
+
+  <button class="btn" id="copyBtn">Скопировать отчёт для Валентины</button>
+  <div class="copybox" id="copyBox"><p class="lead" style="margin:10px 0 6px">Если не скопировалось само — выдели текст и скопируй вручную:</p><textarea id="copyText" readonly></textarea></div>
+  <button class="btn ghost" id="resetBtn">очистить все отметки</button>
+  <div class="card confirm" id="confirm"><p>Точно удалить все отметки и оценки? Вернуть их будет нельзя.</p><div class="row"><button class="danger" id="yes">Да, удалить</button><button id="no">Нет</button></div></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const KEY = 'wheel_natalja_q1_2027_v2';
+const MONTHS = ['Январь','Февраль','Март'];
+const MON_SUB = ['+ всё, что успеешь в декабре','','без пасхальных каникул'];
+
+// item: [месяц, текст, предотмечено?] или [месяц, текст, {n:кол-во клеток, lab:'подпись'}]
+const SPHERES = [
+  { id:'health', name:'Здоровье', short:'Здоровье', icon:'🩺', color:'#E2665F', tint:'#FCE7E5', tasks:[
+    { id:'teeth', name:'Зубы', items:[[1,'Профчистка зубов (15 декабря)']] },
+    { id:'checkup', name:'Чек-ап', items:[
+      [1,'Записаться к терапевту'],
+      [2,'Сходить к терапевту и взять направления'],
+      [2,'Сдать анализы'],
+      [3,'Записаться к гинекологу и сходить'] ]},
+  ]},
+  { id:'mind', name:'Ментальное здоровье', short:'Ментальное', icon:'🌿', color:'#3E9B6B', tint:'#E2F3EA', tasks:[
+    { id:'adhd', name:'Работа с СДВГ', items:[[1,'Хожу на встречи с Валентиной и стараюсь выполнять задания', true]] },
+    { id:'hike', name:'Хайкинг с семьёй', note:'Один поход по маршруту недалеко от города за три месяца. Получится уже в январе — отлично.', items:[
+      [1,'Выбрать маршрут недалеко от города'],
+      [1,'Выбрать с семьёй дату'],
+      [1,'Сходить в поход 🥾'] ]},
+  ]},
+  { id:'hobby', name:'Хобби', short:'Хобби', icon:'💃', color:'#9B6BDE', tint:'#EFE7FB', tasks:[
+    { id:'theatre', name:'Театр или шоу', note:'Большое дело января.', items:[
+      [1,'Выбрать спектакль или шоу'],
+      [1,'Купить билет'],
+      [1,'Сходить 🎭'] ]},
+    { id:'dance', name:'Танцы', items:[
+      [1,'Договориться с семьёй, в какой день ты уходишь на танцы'],
+      [1,'Сходить на танцы хотя бы один раз'],
+      [2,'Продолжать ходить на танцы'],
+      [3,'Продолжать ходить на танцы'] ]},
+    { id:'skate', name:'Скейт с сыном', items:[
+      [1,'Хотя бы раз в неделю',{n:4,lab:'нед'}],
+      [2,'Хотя бы раз в неделю',{n:4,lab:'нед'}],
+      [3,'Хотя бы раз в неделю',{n:4,lab:'нед'}] ]},
+  ]},
+  { id:'growth', name:'Саморазвитие', short:'Развитие', icon:'📚', color:'#E39A2E', tint:'#FCEFD9', tasks:[
+    { id:'book', name:'Одна небольшая книга', note:'Читаем, отвечая на вопросы, которые Валентина составит именно к этой книге.', items:[
+      [1,'Выбрать небольшую книгу'],
+      [1,'Написать Валентине, какую книгу выбрала'],
+      [1,'Купить книгу (электронную и/или бумажную)'],
+      [1,'Получить от Валентины вопросы к книге'],
+      [1,'Начать читать и отвечать на вопросы'],
+      [2,'Читать и отвечать на вопросы'],
+      [3,'Дочитать и ответить на все вопросы 🎉'] ]},
+    { id:'course', name:'Курс, который уже куплен', items:[
+      [1,'Выбрать курс, который куплен и ещё не пройден'],
+      [1,'Посмотреть, сколько в нём уроков, и написать Валентине'],
+      [1,'Пройти первый урок'],
+      [2,'Проходить уроки по плану, который составим вместе'],
+      [3,'Проходить уроки по плану'] ]},
+  ]},
+  { id:'money', name:'Финансы', short:'Финансы', icon:'💶', color:'#2F8FB8', tint:'#E0F0F7', tasks:[
+    { id:'accounts', name:'Счета', items:[
+      [1,'Открыть пенсионный счёт'],
+      [1,'Открыть накопительный счёт'],
+      [2,'Отложить фиксированную сумму на оба счёта'],
+      [3,'Отложить фиксированную сумму на оба счёта'] ]},
+  ]},
+  { id:'career', name:'Карьера и бизнес', short:'Карьера', icon:'🚀', color:'#4A6CF7', tint:'#E5EAFE', tasks:[
+    { id:'insta', name:'Instagram', note:'Рекламу запускаем на те посты, которые лучше зайдут.', items:[
+      [1,'Выложить 4 поста',{n:4,lab:'пост'}],
+      [1,'Запустить рекламу на 2 лучших поста',{n:2,lab:'реклама'}],
+      [2,'4 поста и реклама на лучшие'],
+      [3,'4 поста и реклама на лучшие'] ]},
+    { id:'survey', name:'Опрос клиентов', note:'Вопросы по порядку: какая проблема → какой результат хотят → сколько готовы платить.', items:[
+      [1,'Составить вопросы'],
+      [1,'Разослать вопросы клиентам'],
+      [2,'Собрать ответы и выписать выводы'],
+      [3,'Обсудить выводы с Валентиной'] ]},
+    { id:'warm', name:'Тёплая база', items:[
+      [2,'Посмотреть в программе, кто ходит регулярно'],
+      [3,'Составить список тёплых клиентов'] ]},
+  ]},
+];
+
+function allItems(s){
+  const out=[];
+  s.tasks.forEach(t=>(t.items||[]).forEach((it,i)=>{
+    const o=it[2];
+    if(o && typeof o==='object'){ for(let b=0;b<o.n;b++) out.push({k:s.id+'.'+t.id+'.'+i+'b'+b, m:it[0], text:it[1], grp:i, box:b, n:o.n, lab:o.lab, t}); }
+    else out.push({k:s.id+'.'+t.id+'.'+i, m:it[0], text:it[1], pre:o===true, t});
+  }));
+  return out;
+}
+
+let state={};
+try{ state=JSON.parse(localStorage.getItem(KEY)||'null')||null; }catch(e){ state=null; }
+if(!state){ state={done:{},rate:{},ui:{}}; SPHERES.forEach(s=>allItems(s).forEach(x=>{ if(x.pre) state.done[x.k]=true; })); }
+state.done=state.done||{}; state.rate=state.rate||{}; state.ui=state.ui||{};
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+function autoMonth(){ const n=new Date(); if(n<new Date(2027,1,1)) return 1; if(n<new Date(2027,2,1)) return 2; return 3; }
+let month = state.ui.month || autoMonth();
+
+const CHECK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const wt=x=>x.box!=null?1/x.n:1;
+function pct(list){ const T=list.reduce((a,x)=>a+wt(x),0); return T? list.filter(x=>state.done[x.k]).reduce((a,x)=>a+wt(x),0)/T : 0; }
+const spherePct=s=>pct(allItems(s));
+const monthItems=m=>SPHERES.flatMap(s=>allItems(s).filter(x=>x.m===m));
+function mstat(m){ const it=monthItems(m), g={}; let tot=0, d=0;
+  it.forEach(x=>{ if(x.box==null){ tot++; if(state.done[x.k]) d++; } else { const key=x.k.replace(/b\d+$/,''); (g[key]=g[key]||[]).push(x); } });
+  Object.values(g).forEach(bx=>{ tot++; if(bx.every(y=>state.done[y.k])) d++; });
+  return {d, tot, frac: pct(it)}; }
+
+function wheelSVG(){
+  const N=SPHERES.length, cx=200, cy=200, R=128;
+  const ang=i=>-Math.PI/2+i*2*Math.PI/N, pt=(i,r)=>[cx+Math.cos(ang(i))*r, cy+Math.sin(ang(i))*r];
+  let g='';
+  [0.25,0.5,0.75,1].forEach(k=>{ g+=`<polygon points="${SPHERES.map((_,i)=>pt(i,R*k).join(',')).join(' ')}" fill="none" stroke="#E7E2DA"/>`; });
+  SPHERES.forEach((s,i)=>{ const [x,y]=pt(i,R); g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#E7E2DA"/>`; });
+  SPHERES.forEach((s,i)=>{ const p=spherePct(s), r=Math.max(p,0.03)*R, a0=ang(i)-Math.PI/N*0.92, a1=ang(i)+Math.PI/N*0.92;
+    g+=`<path d="M${cx},${cy} L${cx+Math.cos(a0)*r},${cy+Math.sin(a0)*r} A${r},${r} 0 0 1 ${cx+Math.cos(a1)*r},${cy+Math.sin(a1)*r} Z" fill="${s.color}" fill-opacity="${p>0?0.85:0.25}"/>`; });
+  if(SPHERES.some(s=>state.rate[s.id]!=null)) g+=`<polygon points="${SPHERES.map((s,i)=>pt(i,R*((state.rate[s.id]||0)/10)).join(',')).join(' ')}" fill="none" stroke="#7B8288" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>`;
+  SPHERES.forEach((s,i)=>{ const [x,y]=pt(i,R+40);
+    g+=`<text x="${x}" y="${y-6}" text-anchor="middle" font-size="17">${s.icon}</text><text x="${x}" y="${y+12}" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="600" fill="#23292E">${s.short}</text><text x="${x}" y="${y+27}" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="700" fill="${s.color}">${Math.round(spherePct(s)*100)}%</text>`; });
+  return `<svg viewBox="0 0 400 400" role="img" aria-label="Колесо баланса">${g}</svg>`;
+}
+
+function renderTabs(){
+  document.getElementById('tabs').innerHTML = MONTHS.map((n,i)=>{ const st=mstat(i+1);
+    return `<button class="tab ${month===i+1?'on':''}" data-month="${i+1}">${n}<small>${st.d} из ${st.tot}</small></button>`; }).join('');
+}
+
+function stepBtn(x,s){ const d=!!state.done[x.k];
+  return `<button class="step ${d?'done':''}" data-k="${x.k}"><div class="box" style="${d?`background:${s.color};border-color:${s.color}`:''}">${CHECK}</div><span>${x.text}</span></button>`; }
+
+function viewItems(s,m){ return allItems(s).filter(x=>x.m===m || (x.m<m && x.box==null && !x.pre && x.t.id!=='teeth' && !state.done[x.k])); }
+function renderMonth(){
+  const st=mstat(month);
+  let h=`<h2>${MONTHS[month-1]}</h2><p class="sub">${st.d} из ${st.tot} сделано${MON_SUB[month-1]?' · '+MON_SUB[month-1]:''}</p>
+    <div class="bar" style="margin-bottom:6px"><i style="width:${st.frac*100}%;background:var(--ink)"></i></div>`;
+  SPHERES.forEach(s=>{
+    const mine=viewItems(s,month); if(!mine.length) return;
+    h+=`<div class="mgroup"><div class="gh" style="color:${s.color}">${s.icon} ${s.name}</div>`;
+    s.tasks.forEach(t=>{
+      const ti=mine.filter(x=>x.t===t); if(!ti.length) return;
+      h+=`<div class="tname">${t.name}</div>`;
+      if(t.note && ti.some(x=>x.m===1) ) h+=`<div class="tnote">${t.note}</div>`;
+      const seen=new Set();
+      ti.forEach(x=>{
+        if(x.box!=null){ if(seen.has(x.grp)) return; seen.add(x.grp);
+          const bx=ti.filter(y=>y.grp===x.grp);
+          h+=`<div class="tnote" style="margin:6px 0 0;color:var(--ink);font-size:14px">${x.text}</div><div class="wk4" style="grid-template-columns:repeat(${Math.max(bx.length,2)},1fr);max-width:${bx.length<=2?'60%':'100%'}">`+bx.map(y=>{ const on=!!state.done[y.k]; return `<button data-k="${y.k}" style="${on?`background:${s.color};border-color:${s.color};color:#fff`:''}">${on?'✓ ':''}${y.box+1} ${y.lab}</button>`; }).join('')+`</div>`;
+        } else {
+          h+=stepBtn(x,s).replace('</span></button>', x.m<month?` <em style="font-style:normal;font-size:11.5px;color:${s.color};font-weight:700">· с ${MONTHS[x.m-1].toLowerCase().replace(/ь$/,'я').replace(/т$/,'та')}</em></span></button>`:'</span></button>');
+        }
+      });
+    });
+    h+=`</div>`;
+  });
+  document.getElementById('month').innerHTML=h;
+}
+
+function renderPlan(){
+  const open=!!state.ui.plan;
+  let h=`<button data-ui="plan">🗺️ План на три месяца<span class="chev">▼</span></button><div class="pb">`;
+  SPHERES.forEach(s=>{
+    s.tasks.forEach(t=>{
+      let line=[1,2,3].map(m=>{ const xs=t.items.filter(i=>i[0]===m); return xs.length? `<b style="display:inline;color:${s.color}">${MONTHS[m-1].slice(0,3)}:</b> ${xs.map(i=>i[1].replace(/ [🎉🎓🎭🥾]$/,'')).join('; ')}`:''; }).filter(Boolean).join(' → ');
+      h+=`<div class="prow"><b>${s.icon} ${t.name}</b><span class="m">${line}</span></div>`;
+    });
+  });
+  document.getElementById('plan').className='card plan'+(open?' open':'');
+  document.getElementById('plan').innerHTML=h+`</div>`;
+}
+
+function renderRates(){
+  const open=!!state.ui.rates;
+  let h=`<button data-ui="rates">🎯 Моя оценка сфер (0–10)<span class="chev">▼</span></button><div class="pb"><p class="tnote" style="margin:0 0 10px">По ощущению: насколько ты довольна этой сферой сейчас. Оценку видно на колесе пунктиром.</p><div class="rates">`;
+  SPHERES.forEach(s=>{ const r=state.rate[s.id];
+    h+=`<div class="rate"><div class="top">${s.icon} ${s.name} <span>${r!=null?r+' из 10':'—'}</span></div><div class="dots">`;
+    for(let k=0;k<=10;k++) h+=`<button data-rate="${s.id}" data-v="${k}" style="${r===k?`background:${s.color};border-color:${s.color};color:#fff`:''}">${k}</button>`;
+    h+=`</div></div>`; });
+  document.getElementById('ratecard').className='card plan'+(open?' open':'');
+  document.getElementById('ratecard').innerHTML=h+`</div></div>`;
+}
+
+function render(){
+  document.getElementById('wheel').innerHTML=wheelSVG();
+  const all=SPHERES.flatMap(allItems);
+  document.getElementById('total').firstChild.nodeValue=Math.round(pct(all)*100)+'%';
+  renderTabs(); renderMonth(); renderPlan(); renderRates();
+}
+
+let tt; function toast(m){ const e=document.getElementById('toast'); e.textContent=m; e.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>e.classList.remove('show'),2200); }
+const PRAISE=['Есть! 💪','Шаг сделан ✨','Колесо крутится 🎡','Так держать 🌟','Ещё кусочек готов 🧩'];
+
+document.addEventListener('click',e=>{
+  const mt=e.target.closest('[data-month]'); if(mt){ month=+mt.dataset.month; state.ui.month=month; save(); render(); return; }
+  const ui=e.target.closest('[data-ui]'); if(ui){ const k=ui.dataset.ui; state.ui[k]=!state.ui[k]; save(); render(); return; }
+  const rt=e.target.closest('[data-rate]'); if(rt){ const id=rt.dataset.rate,v=+rt.dataset.v; state.rate[id]=state.rate[id]===v?null:v; save(); render(); return; }
+  const st=e.target.closest('[data-k]'); if(st){ const k=st.dataset.k; if(state.done[k]) delete state.done[k]; else { state.done[k]=true; toast(PRAISE[Math.floor(Math.random()*PRAISE.length)]); } save(); render(); }
+});
+
+function report(){
+  const all=SPHERES.flatMap(allItems);
+  let t=`Колесо баланса · январь–март 2027\nОбщий прогресс: ${Math.round(pct(all)*100)}%\n`;
+  [1,2,3].forEach(m=>{ const st=mstat(m); t+=`${MONTHS[m-1]}: ${st.d} из ${st.tot}\n`; });
+  t+='\n';
+  SPHERES.forEach(s=>{
+    t+=`${s.icon} ${s.name}: ${Math.round(spherePct(s)*100)}%`+(state.rate[s.id]!=null?` · моя оценка ${state.rate[s.id]}/10`:'')+'\n';
+    s.tasks.forEach(tk=>{
+      const xs=allItems(s).filter(x=>x.t===tk), seen=new Set();
+      xs.forEach(x=>{
+        if(x.box!=null){ const key=x.grp; if(seen.has(key)) return; seen.add(key); const bx=xs.filter(y=>y.grp===key); t+=`  ${MONTHS[x.m-1].slice(0,3)} · ${tk.name}: ${x.text} — ${bx.filter(y=>state.done[y.k]).length} из ${bx.length}\n`; return; }
+        t+=`  ${state.done[x.k]?'✓':'○'} ${MONTHS[x.m-1].slice(0,3)} · ${tk.name}: ${x.text}\n`; });
+    });
+    t+='\n';
+  });
+  return t.trim();
+}
+document.getElementById('copyBtn').addEventListener('click',async()=>{
+  const t=report(); document.getElementById('copyText').value=t;
+  try{ await navigator.clipboard.writeText(t); toast('Отчёт скопирован — отправь его Валентине 💌'); document.getElementById('copyBox').classList.remove('show'); }
+  catch(err){ document.getElementById('copyBox').classList.add('show'); }
+});
+document.getElementById('resetBtn').onclick=()=>document.getElementById('confirm').style.display='block';
+document.getElementById('no').onclick=()=>document.getElementById('confirm').style.display='none';
+document.getElementById('yes').onclick=()=>{ localStorage.removeItem(KEY); location.reload(); };
+
+(function(){ const n=new URLSearchParams(location.search).get('n'); if(n) document.getElementById('hello').textContent='Привет, '+n+' ✨'; })();
+render();
+</script>
+</body>
+</html>
