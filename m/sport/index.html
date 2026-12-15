@@ -102,7 +102,7 @@
 
   <div class="card insight" id="insight"></div>
 
-  <button class="btn main" id="copyBtn">Скопировать отчёт для психолога</button>
+  <button class="btn main" id="copyBtn">Скопировать отчёт для Валентины</button>
   <div class="copybox" id="copyBox"><p class="lead" style="margin:10px 0 6px">Если не скопировалось само — выдели текст ниже и скопируй вручную:</p><textarea id="copyText" readonly></textarea></div>
   <button class="btn ghost" id="resetBtn">очистить все записи</button>
   <div class="card" id="resetConfirm" style="display:none;text-align:center">
@@ -245,7 +245,7 @@ document.addEventListener('input', e=>{
 
 document.getElementById('copyBtn').addEventListener('click', async ()=>{
   const t=report(); const box=document.getElementById('copyBox'); document.getElementById('copyText').value=t;
-  try{ await navigator.clipboard.writeText(t); toast('Отчёт скопирован — вставь его в чат 💌'); box.classList.remove('show'); }
+  try{ await navigator.clipboard.writeText(t); toast('Отчёт скопирован — отправь его Валентине 💌'); box.classList.remove('show'); }
   catch(err){ box.classList.add('show'); }
 });
 document.getElementById('resetBtn').addEventListener('click', ()=>{ document.getElementById('resetConfirm').style.display='block'; });
