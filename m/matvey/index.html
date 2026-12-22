@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Трекер Матвея</title>
+<meta name="claude:search" content="Ежедневный трекер подростка с комнатой в башне волшебника, которая наполняется волшебными вещами за выполненные задачи: чтение 10 минут с таймером, пересказ вслух, посудомойка через день и вынос мусора. Отдельные таймеры экранного времени на игры и фильмы по 2 часа в день с сигналом об окончании. Неделя с отметками и серия дней подряд.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf3,#140e14);--ink:light-dark(#1f1416,#f3e9df);--soft:light-dark(#6e5a55,#b8a39a);--pale:light-dark(#f6ece0,#261a22);--line:light-dark(#e6d6c3,#3d2b34);--acc:#7a1f2e;--accl:light-dark(#7a1f2e,#d99a3c);--ok:#2f8a4e;--bad:#d7263d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accl);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--acc);color:#fff;padding:18px max(4vw,16px)}
+.top div{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.top h1{font-size:clamp(28px,4vw,42px)}
+.nav{display:flex;gap:8px;align-items:center}
+.nav button{min-width:44px;min-height:44px;border-radius:12px;border:2px solid #ffffff66;background:transparent;color:#fff;font-weight:700;padding:0 12px}
+.nav b{font:700 18px 'Space Grotesk',sans-serif;min-width:150px;text-align:center}
+</style>
+<header class="top"><div>
+  <h1>Матвей</h1>
+  <div class="nav"><button id="prev" aria-label="Предыдущий день">←</button><b id="date"></b><button id="next" aria-label="Следующий день">→</button><button id="today">Сегодня</button></div>
+</div></header>
+
+<style>
+.tower{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 0;display:grid;gap:20px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}
+@media(max-width:820px){.tower{grid-template-columns:minmax(0,1fr)}}
+.pic{border-radius:22px;overflow:hidden;background:#151227;box-shadow:0 10px 30px #0003}
+.pic svg{display:block;width:100%;height:auto}
+.new{animation:pop .9s cubic-bezier(.2,1.6,.4,1) both;transform-box:fill-box;transform-origin:center bottom}
+@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.rw h2{font-size:26px}
+.rw .big{font:700 22px 'Space Grotesk',sans-serif;margin:10px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips span{padding:4px 10px;border-radius:999px;font-size:14px;font-weight:600;border:2px dashed var(--line);color:var(--soft)}
+.chips span.on{border-style:solid;border-color:var(--accl);color:var(--ink);background:var(--pale)}
+.more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--accl)}
+.rw .big{font-size:19px}
+@media(max-width:820px){.top div{gap:8px}.top h1{font-size:26px}.nav b{min-width:0;font-size:16px}.tower{padding-top:14px;gap:12px}main{padding-top:14px}.clock{font-size:44px}}
+.fam{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.fam button{width:64px;height:64px;border-radius:16px;border:2px solid var(--line);background:#2a2236;padding:2px}
+.fam button[aria-pressed=true]{border-color:var(--accl);box-shadow:0 0 0 2px var(--accl) inset}
+.fam svg{width:100%;height:100%}
+</style>
+<section class="tower" aria-label="Башня">
+  <div class="pic"><svg id="room" viewBox="0 0 800 480" role="img" aria-label="Комната в башне волшебника"></svg></div>
+  <div class="rw card">
+    <h2 id="rtitle">Башня волшебника</h2>
+    <div class="big" id="rdays"></div>
+    <div class="big" id="rpts"></div>
+    <details class="more"><summary>Все награды и выбор фамильяра</summary>
+    <div class="sub">За каждый день, когда сделаны все задачи, в башне появляется новая волшебная вещь.</div>
+    <div class="chips" id="dchips"></div>
+    <div class="sub">Каждая выполненная задача — 1 балл. 9 баллов — новая вещь для уюта.</div>
+    <div class="chips" id="pchips"></div>
+    <div class="fam" id="fam"><span class="sub">Фамильяр:</span></div>
+    </details>
+  </div>
+</section>
+
+<style>
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 40px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+section h2{font-size:24px;margin-bottom:12px}
+.card{border:2px solid var(--line);border-radius:18px;padding:16px;background:var(--bg)}
+.timer{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.clock{font:700 clamp(44px,7vw,64px)/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums}
+.bar{height:12px;border-radius:99px;background:var(--pale);overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--accl);transition:width .3s}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--accl);background:var(--accl);color:#fff;font-weight:700}
+.btn.ghost{background:transparent;color:var(--accl)}
+.btn.sm{min-height:44px;padding:0 12px;font-size:14px}
+.lab{font-weight:700;font-size:18px}
+.sub{color:var(--soft);font-size:14px}
+.row{display:flex;gap:12px;align-items:center;min-height:56px;padding:6px 4px;border-top:1px solid var(--line);cursor:pointer}
+.row:first-of-type{border-top:0}
+.row input{appearance:none;flex:none;width:30px;height:30px;border-radius:8px;border:2.5px solid var(--accl);margin:0;display:grid;place-items:center;cursor:pointer}
+.row input:checked{background:var(--accl)}
+.row input:checked::after{content:"";width:8px;height:15px;border:solid #fff;border-width:0 3.5px 3.5px 0;transform:translateY(-2px) rotate(45deg)}
+.row input:checked+span .lab{color:var(--soft);text-decoration:line-through}
+.row.off{opacity:.55;cursor:default}
+.done{color:var(--ok);font-weight:700}
+</style>
+<main>
+<section aria-label="Задачи дня">
+  <h2>Задачи на день</h2>
+  <div class="card">
+    <div class="timer">
+      <div class="clock" id="rclock">00:00</div>
+      <div><div class="lab">Чтение 10 минут</div><div class="sub" id="rsub">Нажми «Старт» и читай. В 10:00 задача отметится сама.</div></div>
+    </div>
+    <div class="bar"><i id="rbar"></i></div>
+    <div class="btns"><button class="btn" id="rgo">Старт</button><button class="btn ghost sm" id="rreset">Сбросить</button></div>
+  </div>
+  <div class="card" style="margin-top:14px" id="list"></div>
+  <p class="sub" id="streak" style="margin:12px 2px 0"></p>
+</section>
+
+<style>
+.st{margin-bottom:14px}
+.st .clock{font-size:clamp(38px,6vw,54px)}
+.st.over .clock,.st.over .lab2{color:var(--bad)}
+.st.over .bar i{background:var(--bad)}
+.st.run{border-color:var(--accl);box-shadow:0 0 0 2px var(--accl) inset}
+.lab2{font-weight:700}
+.fix{display:flex;gap:6px;margin-left:auto}
+</style>
+<section aria-label="Экранное время">
+  <h2>Экранное время</h2>
+  <div id="screens"></div>
+  <p class="sub">Таймер включается, когда начинаешь играть или смотреть, и ставится на паузу, когда заканчиваешь. Когда время выйдет, прозвучит сигнал — если страница открыта. Можно включить только один экранный таймер сразу.</p>
+</section>
+</main>
+
+<style>
+.week{max-width:1240px;margin:auto;padding:0 max(4vw,16px) 40px}
+.week h2{font-size:24px;margin-bottom:12px}
+.wk{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+@media(max-width:560px){.wk{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.wk button{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 4px;display:grid;gap:4px;justify-items:center;min-height:96px}
+.wk button[aria-pressed=true]{border-color:var(--accl)}
+.wk b{font:700 18px 'Space Grotesk',sans-serif}
+.wk small{font-size:13px;color:var(--soft)}
+.wk .p{width:100%;max-width:56px;height:8px;border-radius:99px;background:var(--pale);overflow:hidden}
+.wk .p i{display:block;height:100%;background:var(--ok)}
+.wk .x{font-size:13px;color:var(--bad);font-weight:700}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9;max-width:92%}
+.toast.on{opacity:1}
+</style>
+<section class="week" aria-label="Неделя">
+  <h2>23–30 декабря</h2>
+  <div class="wk" id="wk"></div>
+  <p class="sub" id="save" style="margin-top:12px">Загружаю отметки…</p>
+</section>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const WD=['вс','пн','вт','ср','чт','пт','сб'];
+const nice=s=>{const d=parse(s);return `${d.getDate()} ${MON[d.getMonth()]}, ${WD[d.getDay()]}`};
+const today=()=>ymd(new Date());
+const DISH0='2026-12-23',START='2026-12-23',END='2026-12-30';
+const clamp=d=>d<START?START:d>END?END:d;
+const dishDay=s=>Math.round((parse(s)-parse(DISH0))/864e5)%2===0;
+const READ=600,LIM=7200;
+const SCR=[['games','Игры'],['films','Фильмы и видео']];
+const TASKS=s=>[['retell','Пересказать вслух прочитанное','Маме, папе или сёстрам — 1–2 минуты'],...(dishDay(s)?[['dish','Разобрать посудомойку','Сегодня день посудомойки']]:[]),['trash','Вынести мусор','']];
+
+let V={};let sel=clamp(today());let db=null,state='loading';
+try{V=JSON.parse(localStorage.getItem('matvey-v1'))||{}}catch(e){}
+const get=(d,k,def)=>(V[d]&&V[d][k]!==undefined)?V[d][k]:def;
+const tm=(d,k)=>get(d,k+'_t',{u:0,s:null});
+const used=t=>t.u+(t.s?Math.max(0,(Date.now()-t.s)/1000):0);
+const fmt=x=>{x=Math.max(0,Math.round(x));const h=Math.floor(x/3600),m=Math.floor(x%3600/60),s=x%60;return h?`${h}:${pad(m)}:${pad(s)}`:`${pad(m)}:${pad(s)}`};
+const fmtM=x=>{x=Math.round(x/60);return x>=60?`${Math.floor(x/60)} ч ${x%60} мин`:`${x} мин`};
+
+function saveLocal(){try{localStorage.setItem('matvey-v1',JSON.stringify(V))}catch(e){}}
+function put(d,k,v){(V[d]=V[d]||{})[k]=v;saveLocal();if(db&&state==='ready')db.doc(`mt/${d}_${k}`).set({d,k,v:JSON.stringify(v)}).catch(()=>note('Не получилось сохранить, проверьте интернет.'))}
+const busy=()=>{if(state==='loading'){toast('Секунду, загружаю отметки…');return true}return false};
+const note=m=>{$('save').textContent=m};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3500)}
+
+let tts=null;
+async function say(text){if(tts){try{await tts.speak(text,{language:'ru'});return}catch(e){}}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ru-RU';speechSynthesis.speak(u)}catch(e){}}
+let ac=null;
+function beep(){try{ac=ac||new AudioContext();[0,.35,.7].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.3);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.3)})}catch(e){}}
+
+function dayDone(d){const t=TASKS(d);return get(d,'read',false)&&t.every(([k])=>get(d,k,false))}
+function dayFrac(d){const t=TASKS(d);return ((get(d,'read',false)?1:0)+t.filter(([k])=>get(d,k,false)).length)/(t.length+1)}
+
+
+const SKY='<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1f5c"/><stop offset="1" stop-color="#3b2f7a"/></linearGradient></defs>';
+const BASE=SKY+'<rect width="800" height="480" fill="#3a3552"/>'+
+ [0,1,2,3,4,5,6,7].map(r=>Array.from({length:9},(_,c)=>`<rect x="${c*100-(r%2?50:0)}" y="${r*50}" width="96" height="46" rx="6" fill="#433d5e"/>`).join('')).join('')+
+ '<path d="M340 220 V110 A60 60 0 0 1 460 110 V220Z" fill="url(#sky)" stroke="#2a2540" stroke-width="10"/><circle cx="425" cy="105" r="16" fill="#fff4c4"/><circle cx="432" cy="100" r="13" fill="#2b2a6e"/>'+
+ [[360,140],[388,120],[372,180],[440,170],[410,150],[445,200]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.2" fill="#fff"/>`).join('')+
+ '<path d="M400 50 V220 M340 150 H460" stroke="#2a2540" stroke-width="5"/><rect x="330" y="218" width="140" height="12" rx="3" fill="#6b5a7a"/>'+
+ '<rect x="0" y="400" width="800" height="80" fill="#5c3a24"/>'+[0,1,2,3,4,5,6,7,8].map(i=>`<path d="M${i*100} 400 V480" stroke="#4a2e1c" stroke-width="3"/>`).join('');
+const R={
+ rug:'<ellipse cx="400" cy="436" rx="200" ry="34" fill="#d4a72c"/><ellipse cx="400" cy="436" rx="186" ry="28" fill="#6b2d8f"/><ellipse cx="400" cy="436" rx="120" ry="16" fill="#8d45b8"/><path d="M400 424 l4 8 9 1-7 5 2 8-8-4-8 4 2-8-7-5 9-1z" fill="#d4a72c"/>',
+ lantern:'<path d="M130 40 V90" stroke="#2a2540" stroke-width="3"/><circle cx="130" cy="125" r="60" fill="#ffd27a" opacity=".18"/><path d="M114 92 h32 l-4 52 h-24z" fill="#f6c453"/><path d="M110 92 h40 l-6-8 h-28z M112 144 h36 v8 h-36z" fill="#2a2540"/><path d="M130 104 q8 14 0 28 q-8-14 0-28z" fill="#fff6c9"/>',
+ garland:'<path d="M60 40 Q230 100 400 40 Q570 100 740 40" stroke="#2a2540" stroke-width="2" fill="none"/>'+[[110,58],[170,72],[230,76],[290,70],[350,56],[450,56],[510,70],[570,76],[630,72],[690,58]].map(([x,y],i)=>`<circle cx="${x}" cy="${y+8}" r="11" fill="${['#ffd24a','#9fd8ff','#ffb3e0'][i%3]}" opacity=".3"/><path d="M${x} ${y} l3 6 7 1-5 4 1.5 7-6.5-3.5-6.5 3.5 1.5-7-5-4 7-1z" fill="${['#ffd24a','#9fd8ff','#ffb3e0'][i%3]}"/>`).join(''),
+ table:'<path d="M520 362 h130 v10 h-130z" fill="#8b5a36"/><path d="M530 372 v40 M640 372 v40" stroke="#6b3f22" stroke-width="7"/>',
+ chair:'<path d="M168 432 v-58 q0-30 46-30 q46 0 46 30 v58z" fill="#a3242f"/><rect x="156" y="384" width="22" height="48" rx="8" fill="#861c26"/><rect x="250" y="384" width="22" height="48" rx="8" fill="#861c26"/><rect x="178" y="396" width="72" height="18" rx="6" fill="#c2323f"/>',
+ fire:'<path d="M670 400 V250 H790 V400 H760 V320 Q730 290 700 320 V400Z" fill="#7a7290"/><path d="M660 250 H800 V236 H660Z" fill="#5f5876"/><path d="M700 400 V320 Q730 290 760 320 V400Z" fill="#1a1426"/><circle cx="730" cy="370" r="40" fill="#ff9a3c" opacity=".25"/><path d="M712 398 Q716 360 730 350 Q726 372 740 368 Q750 384 746 398Z" fill="#ff7a2a"/><path d="M722 398 Q726 376 734 370 Q734 386 742 398Z" fill="#ffd24a"/>',
+ candle:'<rect x="352" y="196" width="10" height="22" rx="2" fill="#f3ead8"/><path d="M357 196 v-5" stroke="#333" stroke-width="1.5"/><path d="M357 180 q6 7 0 11 q-6-4 0-11z" fill="#ffb53d"/><circle cx="357" cy="188" r="16" fill="#ffd27a" opacity=".2"/>',
+ books:'<rect x="52" y="406" width="64" height="14" rx="2" fill="#2f6f4f"/><rect x="58" y="392" width="56" height="14" rx="2" fill="#a3242f"/><rect x="54" y="378" width="60" height="14" rx="2" fill="#2b4a8f"/><rect x="62" y="364" width="48" height="14" rx="2" fill="#d4a72c"/><path d="M58 420 h54 M62 406 h48" stroke="#00000033" stroke-width="2"/>',
+ cauldron:'<path d="M512 400 q0 34 38 34 q38 0 38-34z" fill="#1f1b2b"/><ellipse cx="550" cy="400" rx="40" ry="10" fill="#2e2840"/><ellipse cx="550" cy="400" rx="33" ry="7" fill="#5fd36a"/><circle cx="540" cy="388" r="6" fill="#5fd36a" opacity=".8"/><circle cx="558" cy="380" r="4" fill="#5fd36a" opacity=".6"/><circle cx="548" cy="368" r="3" fill="#5fd36a" opacity=".4"/>',
+ broom:'<path d="M318 200 L296 380" stroke="#8b5a36" stroke-width="6" stroke-linecap="round"/><path d="M286 370 L306 374 L300 412 L278 408Z" fill="#d4a72c"/><path d="M282 392 l22 4" stroke="#8b5a36" stroke-width="3"/>',
+ starmap:'<rect x="150" y="196" width="104" height="78" rx="4" fill="#efe1bd" stroke="#b99a5e" stroke-width="3"/><path d="M168 216 L190 232 L214 222 L236 248" stroke="#2b4a8f" stroke-width="1.5" fill="none"/>'+[[168,216],[190,232],[214,222],[236,248],[176,256],[226,212]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#2b4a8f"/>`).join(''),
+ ball:'<rect x="560" y="226" width="110" height="8" rx="2" fill="#6b3f22"/><path d="M600 226 l6-10 h18 l6 10z" fill="#d4a72c"/><circle cx="615" cy="200" r="18" fill="#9fd8ff" opacity=".85"/><circle cx="609" cy="194" r="5" fill="#fff" opacity=".7"/><circle cx="615" cy="200" r="26" fill="#9fd8ff" opacity=".15"/>',
+ potions:'<rect x="560" y="160" width="120" height="8" rx="2" fill="#6b3f22"/><path d="M572 160 v-18 h10 v18z" fill="#e8574a"/><path d="M594 160 q-8 0-8-12 q0-10 10-10 h0 q10 0 10 10 q0 12-8 12z" fill="#5fd36a"/><rect x="594" y="130" width="4" height="8" fill="#ccc"/><path d="M622 160 v-24 h12 v24z" fill="#9b6ad6"/><path d="M650 160 q-10 0-10-10 q0-8 10-8 q10 0 10 8 q0 10-10 10z" fill="#3aa6ff"/>',
+ chest:'<rect x="84" y="436" width="80" height="38" rx="5" fill="#7a4a2a"/><path d="M84 436 q40-24 80 0" fill="#9a6235"/><path d="M84 450 h80" stroke="#d4a72c" stroke-width="3"/><rect x="118" y="444" width="12" height="13" rx="2" fill="#d4a72c"/>',
+ telescope:'<path d="M488 360 L506 290 L524 360 M506 290 V360" stroke="#5f5876" stroke-width="4" fill="none"/><path d="M470 250 L536 300 L528 312 L462 262Z" fill="#d4a72c"/><path d="M458 246 l14 12" stroke="#8b6a1c" stroke-width="10" stroke-linecap="round"/>',
+ banner:'<path d="M44 110 H104 V300 L74 278 L44 300Z" fill="#2b4a8f"/><path d="M40 108 H108" stroke="#d4a72c" stroke-width="6" stroke-linecap="round"/><path d="M74 160 l10 20 22 3-16 15 4 22-20-11-20 11 4-22-16-15 22-3z" fill="#d4a72c"/>',
+ clock:'<circle cx="730" cy="160" r="30" fill="#efe1bd" stroke="#d4a72c" stroke-width="5"/><path d="M730 160 V140 M730 160 H746" stroke="#2a2540" stroke-width="3" stroke-linecap="round"/><circle cx="730" cy="134" r="3" fill="#2b4a8f"/><circle cx="756" cy="160" r="3" fill="#2b4a8f"/><circle cx="730" cy="186" r="3" fill="#2b4a8f"/><circle cx="704" cy="160" r="3" fill="#2b4a8f"/>',
+ wand:'<rect x="428" y="208" width="36" height="10" rx="2" fill="#6b3f22"/><path d="M432 206 L470 182" stroke="#3a2416" stroke-width="4" stroke-linecap="round"/><circle cx="472" cy="180" r="10" fill="#fff4c4" opacity=".35"/><path d="M472 172 l2 5 5 .5-4 3.5 1 5-4-2.5-4 2.5 1-5-4-3.5 5-.5z" fill="#fff4c4"/>'
+};
+const DAYKEY=[['candle','свеча'],['books','книги заклинаний'],['cauldron','котёл'],['broom','метла'],['starmap','карта звёзд'],['ball','хрустальный шар'],['potions','зелья'],['chest','сундук'],['telescope','телескоп'],['banner','знамя'],['clock','звёздные часы'],['wand','волшебная палочка']];
+const PTKEY=[['rug','ковёр'],['lantern','фонарь'],['garland','звёздная гирлянда'],['table','стол'],['chair','кресло'],['fire','камин']];
+const ZORD=['banner','garland','starmap','lantern','clock','potions','ball','fire','candle','wand','telescope','broom','table','books','chair','rug','cauldron','chest'];
+const FAM={
+ mage:['Маг','<path d="M-34 4 L-20-50 H20 L34 4Z" fill="#6a2c91"/><path d="M-6-50 L0 4 L6-50" fill="#55207a"/>'+[[-18,-20],[16,-30],[-6,-8],[22,-6],[-24,-40]].map(([x,y])=>`<path d="M${x} ${y-5}l1.5 3.5 4 .5-3 2.5 1 4-3.5-2-3.5 2 1-4-3-2.5 4-.5z" fill="#ffd24a"/>`).join('')+'<path d="M18-42 L40-58" stroke="#6a2c91" stroke-width="10" stroke-linecap="round"/><circle cx="41" cy="-59" r="6" fill="#f2c9a0"/><path d="M42-60 L64-90" stroke="#5a3820" stroke-width="3.5" stroke-linecap="round"/><circle cx="66" cy="-93" r="9" fill="#fff4c4" opacity=".4"/><path d="M66-101l2.4 5.6 6 .6-4.6 4 1.4 6-5.2-3.2-5.2 3.2 1.4-6-4.6-4 6-.6z" fill="#fff4c4"/><circle cx="0" cy="-66" r="18" fill="#f2c9a0"/><path d="M-18-70 q2 14 8 18 M18-70 q-2 14-8 18" stroke="#7a4a2a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="-6" cy="-66" r="2.5" fill="#1a1426"/><circle cx="6" cy="-66" r="2.5" fill="#1a1426"/><path d="M-5-58 q5 4 10 0" stroke="#7a3a2a" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M-32-80 L32-80 L6-134Z" fill="#2b2a6e"/><ellipse cx="0" cy="-80" rx="34" ry="7" fill="#24235a"/><path d="M10-104l2 4.5 5 .5-3.8 3.2 1.2 5-4.4-2.6-4.4 2.6 1.2-5-3.8-3.2 5-.5z" fill="#ffd24a"/>'],
+ hippo:['Гиппогриф','<path d="M-16-34 C-58-42 -86-80 -80-110 C-70-92 -58-88 -44-90 C-56-78 -50-66 -34-62 C-46-56 -36-46 -22-46Z" fill="#c9ced9"/><path d="M16-34 C58-42 86-80 80-110 C70-92 58-88 44-90 C56-78 50-66 34-62 C46-56 36-46 22-46Z" fill="#c9ced9"/><path d="M28-14 C52-10 58 4 70-2" stroke="#6b4a2e" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="0" cy="-22" rx="34" ry="26" fill="#8a6a4a"/><ellipse cx="0" cy="-38" rx="22" ry="16" fill="#eef0f5"/><rect x="-24" y="-6" width="12" height="12" rx="5" fill="#e0a01c"/><rect x="12" y="-6" width="12" height="12" rx="5" fill="#6b4a2e"/><circle cx="0" cy="-66" r="25" fill="#f3f4f7"/><path d="M-20-82 L-30-102 L-8-88Z M20-82 L30-102 L8-88Z" fill="#dfe2ea"/><circle cx="-10" cy="-70" r="5" fill="#e07a1c"/><circle cx="10" cy="-70" r="5" fill="#e07a1c"/><circle cx="-10" cy="-70" r="2.4" fill="#1a1426"/><circle cx="10" cy="-70" r="2.4" fill="#1a1426"/><path d="M-9-62 Q0-63 9-62 Q7-48 0-42 Q-7-48 -9-62Z" fill="#e0a01c"/><path d="M-4-48 Q0-44 4-48" stroke="#a8700c" stroke-width="1.5" fill="none"/>'],
+ owl:['Сова','<ellipse cx="0" cy="-40" rx="34" ry="40" fill="#8a6a4a"/><ellipse cx="0" cy="-30" rx="22" ry="26" fill="#d9c3a0"/><path d="M-30-72 L-22-92 L-12-76Z M30-72 L22-92 L12-76Z" fill="#8a6a4a"/><circle cx="-13" cy="-58" r="12" fill="#fff"/><circle cx="13" cy="-58" r="12" fill="#fff"/><circle cx="-13" cy="-58" r="6" fill="#1a1426"/><circle cx="13" cy="-58" r="6" fill="#1a1426"/><path d="M-5-48 L0-38 L5-48Z" fill="#e0a01c"/><path d="M-14 0 h8 M6 0 h8" stroke="#e0a01c" stroke-width="5" stroke-linecap="round"/>'],
+ dragon:'Дракончик|<path d="M28-20 C60-20 66-50 80-46 C72-38 70-14 36-6Z" fill="#2f9a5a"/><path d="M-26-56 L-46-86 L-14-66Z" fill="#257a48"/><path d="M26-56 L46-86 L14-66Z" fill="#257a48"/><ellipse cx="0" cy="-24" rx="32" ry="26" fill="#3cb36a"/><ellipse cx="0" cy="-18" rx="18" ry="16" fill="#bfe8a8"/><circle cx="0" cy="-62" r="30" fill="#3cb36a"/><path d="M-14-90 l6 14 M14-90 l-6 14" stroke="#e0a01c" stroke-width="5" stroke-linecap="round"/><ellipse cx="0" cy="-50" rx="16" ry="10" fill="#7fd08a"/><circle cx="-12" cy="-68" r="5" fill="#1a1426"/><circle cx="12" cy="-68" r="5" fill="#1a1426"/><circle cx="-6" cy="-52" r="2" fill="#1a1426"/><circle cx="6" cy="-52" r="2" fill="#1a1426"/><ellipse cx="-14" cy="2" rx="11" ry="6" fill="#257a48"/><ellipse cx="14" cy="2" rx="11" ry="6" fill="#257a48"/>',
+ cat:'Чёрный кот|<path d="M30-8 C66-8 60-50 76-56" stroke="#1f1b2b" stroke-width="10" fill="none" stroke-linecap="round"/><ellipse cx="0" cy="-24" rx="30" ry="28" fill="#1f1b2b"/><path d="M-28-70 L-36-104 L-8-82Z M28-70 L36-104 L8-82Z" fill="#1f1b2b"/><circle cx="0" cy="-64" r="30" fill="#1f1b2b"/><ellipse cx="-12" cy="-68" rx="7" ry="8" fill="#c9e86a"/><ellipse cx="12" cy="-68" rx="7" ry="8" fill="#c9e86a"/><ellipse cx="-12" cy="-68" rx="2" ry="6" fill="#1a1426"/><ellipse cx="12" cy="-68" rx="2" ry="6" fill="#1a1426"/><path d="M-3-56 h6 l-3 4z" fill="#ff8fb3"/><path d="M-30-56 h-16 M-30-52 l-14 4 M30-56 h16 M30-52 l14 4" stroke="#888" stroke-width="1.5"/>'
+};
+for(const k in FAM)if(typeof FAM[k]==='string'){const [n,b]=FAM[k].split('|');FAM[k]=[n,b]}
+let fam=get('cfg','fam','mage');
+const doneDays=()=>Object.keys(V).filter(d=>/^\d{4}-/.test(d)&&dayDone(d)).sort();
+const allPts=()=>Object.keys(V).filter(d=>/^\d{4}-/.test(d)).reduce((a,d)=>a+(get(d,'read',false)?1:0)+TASKS(d).filter(([k])=>get(d,k,false)).length,0);
+const nDay=()=>Math.min(DAYKEY.length,doneDays().length),nPt=()=>Math.min(PTKEY.length,Math.floor(allPts()/9));
+function drawRoom(fresh){const nd=nDay(),np=nPt(),own={};
+ DAYKEY.slice(0,nd).forEach(([k],i)=>own[k]=fresh==='d'&&i===nd-1?'new':'');PTKEY.slice(0,np).forEach(([k],i)=>own[k]=fresh==='p'&&i===np-1?'new':'');
+ let s=BASE;ZORD.forEach(k=>{if(k in own)s+=`<g class="${own[k]}">${R[k]}</g>`});
+ s+=`<ellipse cx="400" cy="436" rx="50" ry="9" fill="#000" opacity=".3"/><g transform="translate(400 434) scale(1.3)">${FAM[fam][1]}</g>`;
+ s+=`<rect width="800" height="480" fill="#070512" opacity="${(1-(nd+np)/18)*.55}" pointer-events="none"/>`;
+ $('room').innerHTML=s;
+ $('rtitle').textContent='Башня волшебника: '+FAM[fam][0].toLowerCase();
+ const p=allPts();$('rdays').textContent=`Дней со всеми задачами: ${doneDays().length}`;
+ $('rpts').textContent=np<PTKEY.length?`Баллы: ${p}. До следующей вещи: ${9-p%9}`:`Баллы: ${p}. Все вещи для уюта собраны!`;
+ $('dchips').innerHTML=DAYKEY.map(([k,n],i)=>`<span class="${i<nd?'on':''}">${i<nd?'✓ ':''}${n}</span>`).join('');
+ $('pchips').innerHTML=PTKEY.map(([k,n],i)=>`<span class="${i<np?'on':''}">${i<np?'✓ ':''}${n}</span>`).join('');
+ $('fam').innerHTML='<span class="sub">Фамильяр:</span>'+Object.keys(FAM).map(k=>`<button data-f="${k}" aria-pressed="${k===fam}" aria-label="${FAM[k][0]}" title="${FAM[k][0]}"><svg viewBox="-85 -140 170 158">${FAM[k][1]}</svg></button>`).join('')}
+function render(fresh){
+ fam=get('cfg','fam',fam);if(!FAM[fam])fam='mage';drawRoom(fresh);
+ $('date').textContent=sel===today()?'Сегодня, '+nice(sel).split(',')[0]:nice(sel);
+ $('list').innerHTML=TASKS(sel).map(([k,l,s])=>`<label class="row"><input type="checkbox" id="t-${k}" data-k="${k}" ${get(sel,k,false)?'checked':''}><span><div class="lab">${l}</div>${s?`<div class="sub">${s}</div>`:''}</span></label>`).join('')+
+  (dishDay(sel)?'':'<div class="row off"><span><div class="lab">Посудомойка</div><div class="sub">Сегодня отдых — посудомойка завтра</div></span></div>');
+ $('screens').innerHTML=SCR.map(([k,l])=>`<div class="card st" id="s-${k}"><div class="timer"><div class="clock" id="c-${k}"></div><div><div class="lab2">${l}</div><div class="sub" id="u-${k}"></div></div></div><div class="bar"><i id="b-${k}"></i></div><div class="btns"><button class="btn" data-go="${k}" id="g-${k}">Старт</button><div class="fix"><button class="btn ghost sm" data-fix="${k}" data-v="-300" aria-label="Убрать 5 минут">−5 мин</button><button class="btn ghost sm" data-fix="${k}" data-v="300" aria-label="Добавить 5 минут">+5 мин</button></div></div></div>`).join('');
+ week();tickUI();
+}
+function week(){const ds=Array.from({length:8},(_,i)=>addD(START,i));
+ $('wk').innerHTML=ds.map(d=>{const f=dayFrac(d),over=SCR.some(([k])=>used(tm(d,k))>LIM);const dd=parse(d);
+  return `<button data-day="${d}" aria-pressed="${d===sel}"><small>${WD[dd.getDay()]}</small><b>${dd.getDate()}</b><span class="p"><i style="width:${Math.round(f*100)}%"></i></span>${dayDone(d)?'<small class="done">всё ✓</small>':over?'<span class="x">экран +</span>':'<small>&nbsp;</small>'}</button>`}).join('');
+ let n=0,d=clamp(dayDone(today())?today():addD(today(),-1));while(d>=START&&dayDone(d)){n++;d=addD(d,-1)}
+ $('streak').textContent=n?`Дней подряд со всеми задачами: ${n}`:'Сделай все задачи дня, чтобы начать серию.'}
+
+let alerted={};
+function tickUI(){
+ const r=tm(sel,'read'),ru=used(r),rd=get(sel,'read',false);
+ $('rclock').textContent=fmt(Math.min(ru,READ));$('rbar').style.width=Math.min(100,ru/READ*100)+'%';
+ $('rgo').textContent=r.s?'Пауза':ru>0&&!rd?'Продолжить':'Старт';$('rgo').disabled=rd&&!r.s;
+ $('rsub').innerHTML=rd?'<span class="done">Готово! 10 минут чтения засчитаны.</span>':'Нажми «Старт» и читай. В 10:00 задача отметится сама.';
+ if(r.s&&ru>=READ&&!rd){beep();award(()=>{put(sel,'read_t',{u:READ,s:null});put(sel,'read',true)});toast('10 минут чтения — готово! Теперь перескажи.');return}
+ for(const [k,l] of SCR){const t=tm(sel,k),u=used(t),left=LIM-u,el=$('s-'+k);if(!el)continue;
+  el.classList.toggle('over',left<0);el.classList.toggle('run',!!t.s);
+  $('c-'+k).textContent=left>=0?fmt(left):'+'+fmt(-left);
+  $('u-'+k).textContent=left>=0?`Осталось из 2 часов. Уже: ${fmtM(u)}`:`Время вышло! Сверх лимита: ${fmtM(-left)}`;
+  $('b-'+k).style.width=Math.min(100,u/LIM*100)+'%';$('g-'+k).textContent=t.s?'Пауза':'Старт';
+  const key=sel+k;if(t.s&&left<=0&&!alerted[key]){alerted[key]=1;beep();const m=`${l}: 2 часа закончились. Пора выключать.`;toast(m);say(m)}
+  if(t.s&&left>0&&left<=300&&!alerted[key+'5']){alerted[key+'5']=1;toast(`${l}: осталось 5 минут`)}}
+}
+
+$('rgo').onclick=()=>{if(busy())return;const r=tm(sel,'read');put(sel,'read_t',r.s?{u:used(r),s:null}:{u:r.u,s:Date.now()});try{ac=ac||new AudioContext()}catch(e){}render()};
+$('rreset').onclick=()=>{if(busy())return;put(sel,'read_t',{u:0,s:null});put(sel,'read',false);render()};
+function award(fn){const a=nDay(),b=nPt();fn();const a2=nDay(),b2=nPt();
+ if(a2>a){const m=`Все задачи дня сделаны! В башне появилась вещь: ${DAYKEY[a2-1][1]}`;render('d');toast(m);say(m)}
+ else if(b2>b){const m=`9 баллов! В башне появилась вещь: ${PTKEY[b2-1][1]}`;render('p');toast(m);say(m)}
+ else render()}
+$('list').onchange=e=>{const k=e.target.dataset.k;if(!k)return;if(busy()){render();return}award(()=>put(sel,k,e.target.checked))};
+$('fam').onclick=e=>{const b=e.target.closest('button');if(!b||busy())return;put('cfg','fam',b.dataset.f);fam=b.dataset.f;render()};
+$('screens').onclick=e=>{const b=e.target.closest('button');if(!b||busy())return;
+ if(b.dataset.go){const k=b.dataset.go,t=tm(sel,k);
+  if(t.s)put(sel,k+'_t',{u:used(t),s:null});
+  else{for(const [o] of SCR){const ot=tm(sel,o);if(o!==k&&ot.s)put(sel,o+'_t',{u:used(ot),s:null})}put(sel,k+'_t',{u:t.u,s:Date.now()});try{ac=ac||new AudioContext()}catch(e){}}
+  render()}
+ if(b.dataset.fix){const k=b.dataset.fix,t=tm(sel,k),u=used(t),nu=Math.max(0,u+ +b.dataset.v);put(sel,k+'_t',t.s?{u:nu,s:Date.now()}:{u:nu,s:null});render()}};
+$('wk').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.day;render()};
+$('prev').onclick=()=>{if(sel>START){sel=addD(sel,-1);render()}};
+$('next').onclick=()=>{if(sel<END){sel=addD(sel,1);render()}};
+$('today').onclick=()=>{sel=clamp(today());render()};
+
+render();setInterval(()=>{tickUI()},1000);
+(async()=>{try{tts=await window.claude?.use?.('tts')}catch(e){tts=null}})();
+(async()=>{try{db=await window.claude?.use?.('db')}catch(e){db=null}
+ if(!db){state='local';note('Отметки сохраняются только в этом браузере.');return}
+ let first=true;const to=setTimeout(()=>{if(first)note('Не удаётся загрузить отметки. Проверьте интернет и откройте страницу заново.')},10000);
+ db.collection('mt').onSnapshot(snap=>{
+  if(first&&snap.metadata&&snap.metadata.fromCache)return;
+  const nv={};for(const x of snap.docs){const v=x.data();if(!v||!v.d||!v.k)continue;try{(nv[v.d]=nv[v.d]||{})[v.k]=JSON.parse(v.v)}catch(e){}}
+  if(first){first=false;clearTimeout(to);
+   for(const d in V)for(const k in V[d]){if(!nv[d]||nv[d][k]===undefined){(nv[d]=nv[d]||{})[k]=V[d][k];db.doc(`mt/${d}_${k}`).set({d,k,v:JSON.stringify(V[d][k])}).catch(()=>{})}}
+   state='ready'}
+  V=nv;saveLocal();render();note('Отметки сохраняются и видны на любом устройстве.')
+ },()=>note('Не удаётся загрузить отметки.'));
+})();
+}
+</script>
+</body>
+</html>
