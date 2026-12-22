@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Трекер Матвея</title>
-<meta name="claude:search" content="Ежедневный трекер подростка с комнатой в башне волшебника, которая наполняется волшебными вещами за выполненные задачи: чтение 10 минут с таймером, пересказ вслух, посудомойка через день и вынос мусора. Отдельные таймеры экранного времени на игры и фильмы по 2 часа в день с сигналом об окончании. Неделя с отметками и серия дней подряд.">
+<meta name="claude:search" content="Ежедневный трекер подростка с комнатой в башне волшебника, которая наполняется волшебными вещами за выполненные задачи: чтение 10 минут с таймером, пересказ вслух родителям, посудомойка через день, вынос мусора и 10 минут зарядки/спорта. Отдельные таймеры экранного времени на игры и фильмы по 2 часа в день с сигналом об окончании. Неделя с отметками и серия дней подряд.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -163,7 +163,7 @@ const clamp=d=>d<START?START:d>END?END:d;
 const dishDay=s=>Math.round((parse(s)-parse(DISH0))/864e5)%2===0;
 const READ=600,LIM=7200;
 const SCR=[['games','Игры'],['films','Фильмы и видео']];
-const TASKS=s=>[['retell','Пересказать вслух прочитанное','Маме, папе или сёстрам — 1–2 минуты'],...(dishDay(s)?[['dish','Разобрать посудомойку','Сегодня день посудомойки']]:[]),['trash','Вынести мусор','']];
+const TASKS=s=>[['retell','Пересказать вслух прочитанное','Маме или папе — 1–2 минуты'],...(dishDay(s)?[['dish','Разобрать посудомойку','Сегодня день посудомойки']]:[]),['trash','Вынести мусор',''],['sport','Зарядка или спорт','10 минут движения — любое']];
 
 let V={};let sel=clamp(today());let db=null,state='loading';
 try{V=JSON.parse(localStorage.getItem('matvey-v1'))||{}}catch(e){}
